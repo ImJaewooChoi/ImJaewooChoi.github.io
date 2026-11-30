@@ -102,7 +102,7 @@ PAGES = {
             ),
             (
                 "Mask를 occupancy grid로",
-                "Point cloud를 voxel로 줄이고, 각 voxel 중심을 camera image에 투영합니다. Instance mask 안에 떨어진 voxel은 그 mask의 object와 class를 받습니다. 유효한 anchor depth에서 virtual voxel을 더했습니다. Label이 붙은 voxel은 주행 가능한 occupancy grid에 기록됩니다. 더 이상 관측되지 않는 cell은 decay로 서서히 지워집니다. Hysteresis는 cell이 free와 occupied 사이에서 뒤집히지 않게 잡아 줍니다. Cost inflation은 계획 경로가 장애물 가장자리에서 떨어지게 합니다. Navigation은 이 grid를 읽습니다.",
+                "Point cloud를 voxel로 줄이고, 각 voxel 중심을 camera image에 투영합니다. Instance mask로 고른 point-cloud voxel과, 유효한 anchor depth에서 더한 virtual voxel을 occupancy grid에 올립니다(후처리). 더 이상 관측되지 않는 cell은 decay로 서서히 지워집니다. Hysteresis는 cell이 free와 occupied 사이에서 뒤집히지 않게 잡아 줍니다. Cost inflation은 계획 경로가 장애물 가장자리에서 떨어지게 합니다. Navigation은 이 grid를 읽습니다.",
             ),
         ],
         "outcome": "업그레이드한 모델은 ONNX와 TensorRT로 export되며, PyTorch, ONNX Runtime과 parity check를 거칩니다.",
@@ -246,12 +246,8 @@ DIAGRAMS = {
 <p>두 모델 모두 냅니다. 첫 배포 모델은 semantic mask도 냈습니다.</p>
 </div>
 <div class="flow-step">
-<p class="flow-k">Voxel에서 mask로</p>
-<p>Image에 투영한 voxel 중심이 자신이 떨어진 mask의 label을 받습니다.</p>
-</div>
-<div class="flow-step">
 <p class="flow-k">Occupancy grid</p>
-<p>Label이 붙은 voxel을 주행 가능한 grid에 기록합니다.</p>
+<p>Instance mask로 고른 point-cloud voxel을 occupancy grid에 올립니다(후처리).</p>
 </div>
 <div class="flow-step">
 <p class="flow-k">Navigation</p>

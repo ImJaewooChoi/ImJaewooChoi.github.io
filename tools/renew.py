@@ -94,7 +94,7 @@ PAGES = {
             ),
             (
                 "Mapping masks into the occupancy grid",
-                "The point cloud is reduced to voxels, and each voxel center is projected into the camera image. A voxel that lands inside an instance mask takes that mask's object and class. I added virtual voxels from valid anchor depths. The labeled voxels are then written into a navigable occupancy grid. Decay lets cells that are no longer observed fade out. Hysteresis keeps a cell from flipping between free and occupied. Cost inflation keeps planned paths clear of obstacle edges. Navigation reads this grid.",
+                "The point cloud is reduced to voxels, and each voxel center is projected into the camera image. Instance-mask-selected point-cloud voxels, plus virtual voxels added from valid anchor depths, are mapped to a navigable occupancy grid (post-processing). Decay lets cells that are no longer observed fade out. Hysteresis keeps a cell from flipping between free and occupied. Cost inflation keeps planned paths clear of obstacle edges. Navigation reads this grid.",
             ),
         ],
         "outcome": "The upgrade exports to ONNX and TensorRT, with parity checks against PyTorch and ONNX Runtime.",
@@ -665,12 +665,8 @@ DIAGRAMS = {
 <p>Both releases. The initial release also output semantic masks.</p>
 </div>
 <div class="flow-step">
-<p class="flow-k">Voxels to masks</p>
-<p>Voxel centers projected into the image take the label of the mask they land in.</p>
-</div>
-<div class="flow-step">
 <p class="flow-k">Occupancy grid</p>
-<p>Labeled voxels are written into a navigable grid.</p>
+<p>Instance-mask-selected point-cloud voxels are mapped to the occupancy grid (post-processing).</p>
 </div>
 <div class="flow-step">
 <p class="flow-k">Navigation</p>
