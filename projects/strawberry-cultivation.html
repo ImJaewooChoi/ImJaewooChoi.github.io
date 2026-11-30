@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Strawberry cultivation tasks, Jaewoo Choi</title>
-<meta name="description" content="Diffusion Policy for three strawberry cultivation tasks, trained on UMI demonstrations. Transplanting 93.8%, flower thinning 87.5%, and runner handling 65% task success over 1,000 work cycles per task in a fixed lab environment. Exhibited at CES 2025.">
+<meta name="description" content="Diffusion Policy for three strawberry cultivation tasks, trained on UMI demonstrations. Transplanting 93.8%, flower thinning 87.5%, and runner handling 65% task success over 1,000 work cycles per task in a fixed lab environment. The policies ran live at the CES 2025 booth.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Strawberry cultivation tasks, Jaewoo Choi">
-<meta property="og:description" content="Diffusion Policy for three strawberry cultivation tasks, trained on UMI demonstrations. Transplanting 93.8%, flower thinning 87.5%, and runner handling 65% task success over 1,000 work cycles per task in a fixed lab environment. Exhibited at CES 2025.">
+<meta property="og:description" content="Diffusion Policy for three strawberry cultivation tasks, trained on UMI demonstrations. Transplanting 93.8%, flower thinning 87.5%, and runner handling 65% task success over 1,000 work cycles per task in a fixed lab environment. The policies ran live at the CES 2025 booth.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
@@ -53,52 +53,79 @@
 <main id="content">
 <h1>Strawberry cultivation tasks</h1>
 <p class="meta">Daedong AILab, Senior AI Researcher, May 2024–Present.</p>
-<p class="lead"><span class="quiet">Result:</span> Transplanting 93.8%, flower thinning 87.5%, and runner handling 65% task success over 1,000 work cycles per task in a fixed lab environment. Exhibited at CES 2025.</p><p class="lead"><span class="quiet">Role:</span> Led the data pipeline and Diffusion Policy training for all three tasks.</p>
+<p class="lead"><span class="quiet">Result:</span> Transplanting 93.8%, flower thinning 87.5%, and runner handling 65% task success over 1,000 work cycles per task in a fixed lab environment. The policies ran live at the CES 2025 booth.</p><p class="lead"><span class="quiet">Role:</span> Led the vision side, the data pipeline, and Diffusion Policy training for all three tasks.</p>
 <figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="/assets/frames/strawberry-booth.jpg" aria-label="Strawberry cultivation at the CES 2025 booth."><source src="/assets/video/strawberry-ces2025.mp4" type="video/mp4"></video><figcaption>Strawberry cultivation at the CES 2025 booth.</figcaption></figure>
 <section>
 <h2>Problem</h2>
-<p>A strawberry cultivation robot has to transplant seedlings, thin flowers, and handle runners. Each task policy is learned from human demonstrations collected with a Universal Manipulation Interface (UMI).</p>
+<p>A strawberry cultivation robot has to transplant seedlings, thin flowers, and handle runners. Each task gets its own policy, learned from human demonstrations recorded with a Universal Manipulation Interface (UMI). The UMI is a hand‑held gripper with a GoPro on its wrist. The robot carries a GoPro on its wrist too, so the person and the robot see the task from the same kind of view.</p>
 </section>
 <section>
 <h2>My role</h2>
-<p>I led the data pipeline and Diffusion Policy training, and every stage in the flow below except the robot‑side post‑processing is my work.</p>
+<p>My part runs from the raw GoPro recordings to a trained policy for each task. The pipeline is built on the open‑source UMI and Diffusion Policy code. On top of it, I added a manual trajectory check and cleaned up the SLAM pipeline. Robot‑side post‑processing of the policy&#x27;s actions was not my work.</p>
 </section>
 <section>
 <h2>Method</h2>
 <figure class="flow">
 <p class="flow-k">Whole system, per task</p>
 <div class="flow-step">
-<p class="flow-k">Demonstrations</p>
-<p>A person performs the task with a hand‑held UMI gripper. Its GoPro records RGB video and IMU data.</p>
+<p class="flow-k">Recording</p>
+<p>A person does the task with the hand‑held UMI gripper. The GoPro records RGB video and IMU data.</p>
 </div>
 <div class="flow-step">
-<p class="flow-k">Calibration</p>
-<p>The camera is calibrated to the IMU.</p>
+<p class="flow-k">Map and trajectories</p>
+<p>ORB‑SLAM3 visual‑inertial SLAM builds a map of the work area, then recovers the gripper trajectory of every demonstration against that map.</p>
 </div>
 <div class="flow-step">
-<p class="flow-k">Trajectories</p>
-<p>ORB‑SLAM3 visual‑inertial SLAM recovers the gripper trajectory from the video and IMU data.</p>
+<p class="flow-k">Episode check</p>
+<p>Each trajectory is reviewed by hand. Tracking gaps and short pieces are cut out.</p>
 </div>
 <div class="flow-step">
-<p class="flow-k">Training sets</p>
-<p>The trajectories and video frames are turned into training sets.</p>
+<p class="flow-k">Training set</p>
+<p>Wrist frames, fingertip poses, and gripper widths go into one dataset per task.</p>
 </div>
 <div class="flow-step">
 <p class="flow-k">Policy</p>
-<p>Diffusion Policy outputs an action sequence.</p>
+<p>Diffusion Policy outputs a sequence of fingertip poses and gripper widths.</p>
 </div>
 <div class="flow-step">
 <p class="flow-k">Robot side</p>
 <p>Robot‑side post‑processing passes the actions to robot control.</p>
 </div>
-<figcaption>The same pipeline runs once per task, and each task has its own policy.</figcaption>
+<figcaption>Each task goes through the same pipeline with its own recordings and gets its own policy.</figcaption>
 </figure>
 
 </section>
 <section>
+<h2>Recording</h2>
+<p>A recording session has three kinds of GoPro video. A mapping video covers the work area, so SLAM can build a map of the scene. A gripper calibration video opens and closes the fingers, which gives the range the finger tags move through. All other videos are task demonstrations, recorded separately for each task.</p>
+<p>Marker tags on the fingers stay inside the camera view, and one marker tag lies on the table. Gripper opening comes from the finger tags. The table tag fixes a world frame that every demonstration shares. Side mirrors on the gripper also appear in the GoPro view and show the scene from other angles. Before processing, I calibrated the camera and IMU with existing calibration tooling.</p>
+</section>
+<section>
+<h2>From video to trajectories</h2>
+<p>Videos are grouped by camera serial number and start time, and the IMU stream is read out of each GoPro file. ORB‑SLAM3, in monocular‑inertial mode, first builds and saves a map from the mapping video. Every demonstration is then localized against that saved map, many videos in parallel. In both steps the fingers and side mirrors are masked out of the image, so SLAM features come from the scene only.</p>
+</section>
+<section>
+<h2>Checking and cutting episodes</h2>
+<p>The 3D trajectory of each demonstration is plotted and marked valid or invalid by hand, and only valid ones move on. A recording is also dropped when SLAM lost track for too many frames. Inside a kept recording, the trajectory is split wherever tracking drops out, and pieces that are too short are thrown away.</p>
+<p>For every frame that remains, the camera pose is shifted to the fingertip by a fixed offset and expressed in the table‑tag frame. The gripper width comes from the positions of the finger tags, mapped through the range from the calibration video and resampled to the video frame times. Each episode then has a wrist image, a fingertip pose, and a gripper width on one time axis.</p>
+</section>
+<section>
+<h2>Training set</h2>
+<p>Every frame has the gripper body masked out, but the side mirrors stay in, so the policy also sees the mirror views. Frames are resized to the policy input, compressed, and written with the poses and widths into one replay buffer per task. A small share of episodes is held out for validation.</p>
+</section>
+<section>
 <h2>Model structure</h2>
-<p>The policy is Diffusion Policy. An image encoder turns the RGB frames into features, which form the global conditioning together with the robot state. Starting from a noisy action sequence, the denoising network removes noise over repeated steps and returns an action sequence for the robot side.</p>
+<p>The policy is Diffusion Policy. It looks at a short history of wrist frames and robot state. Robot state here means the fingertip pose relative to the current pose, the rotation relative to the start of the episode, and the gripper width. Rotations use a 6D representation.</p>
+<p>The image encoder is a CLIP‑pretrained ViT, fine‑tuned together with the policy, and attention pooling turns each frame into one feature. Image features and robot state form the global conditioning of a 1D U‑Net denoiser. Starting from a noisy action sequence, the denoiser removes noise over repeated DDIM steps. Its output is a short sequence of future fingertip poses, relative to the current pose, each with a gripper width.</p>
 <figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="Diffusion Policy for the strawberry tasks. RGB frames go through an image encoder to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
+</section>
+<section>
+<h2>Training</h2>
+<p>Transplanting, flower thinning, and runner handling were recorded and trained separately with the same pipeline. Training uses random crops and color jitter on the frames, and the averaged (EMA) weights are the ones used on the robot.</p>
+</section>
+<section>
+<h2>Running on the robot</h2>
+<p>The robot is one 6‑axis collaborative arm with an electric gripper and a wrist GoPro, and all three tasks run on that one arm and gripper. An operator moves the arm to a start pose and hands control to the policy with a key press, and can take it back the same way. Each cycle, the newest frames and robot state are put into the relative form used in training, and the policy predicts an action sequence. Relative poses are then turned back into target poses for the arm. Only the steps that still lie in the future are sent, with timestamps, and the next prediction starts from fresh observations. Robot‑side post‑processing, which includes keeping the fingers above the table, handles the targets before they reach robot control.</p>
 </section>
 <section>
 <h2>Result</h2>
