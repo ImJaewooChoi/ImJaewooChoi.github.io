@@ -199,7 +199,7 @@ PAGES = {
         "role": "",
         "method": [
             "Each ROS trigger captures a Zivid frame of an ArUco board, reads the robot tool pose, and estimates the marker poses with help from the point cloud.",
-            "Every new pose pair updates the solution. A batch solver for AX = YB and the OpenCV Park method estimate the camera-to-robot transform Y, the camera pose in the robot base frame. A is the tool pose in the robot base frame, B the board pose in the camera frame, and X the board pose relative to the tool. The mean and standard deviation of the residual error are published after each capture.",
+            "Every new pose pair updates the solution. The camera is fixed outside the robot and the ArUco board is mounted on the end effector, so each capture gives AX = YB. A is the end-effector pose in the robot base frame, B the board pose in the camera frame, X the fixed board pose relative to the end effector, and Y the fixed camera pose in the robot base frame. A batch solver for AX = YB and the OpenCV Park method estimate Y, the camera-to-robot transform. The mean and standard deviation of the residual error are published after each capture.",
             "Captures and pose pairs are saved, so an interrupted session can resume. A stop request writes the final calibration matrix.",
             "A separate validation node loads the saved matrix and reports each marker's position and orientation in the robot base frame.",
         ],
@@ -757,7 +757,7 @@ EXTRA_SECTIONS = {
 <h2>Model structure</h2>
 <p>The policy is Diffusion Policy. It looks at a short history of wrist frames and robot state. Robot state here means the fingertip pose relative to the current pose, the rotation relative to the start of the episode, and the gripper width. Rotations use a 6D representation.</p>
 <p>The image encoder is a CLIP-pretrained ViT, fine-tuned together with the policy, and attention pooling turns each frame into one feature. Image features and robot state form the global conditioning of a 1D U-Net denoiser. Starting from a noisy action sequence, the denoiser removes noise over repeated DDIM steps. Its output is a short sequence of future fingertip poses, relative to the current pose, each with a gripper width.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="Diffusion Policy for the strawberry tasks. RGB frames go through an image encoder to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="Diffusion Policy for the strawberry tasks. RGB frames go through a trained image encoder, a CLIP-pretrained ViT, to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
 </section>
 <section>
 <h2>Training</h2>
@@ -772,7 +772,7 @@ EXTRA_SECTIONS = {
 <h2>Model structure</h2>
 <p>The pipeline uses an existing prompt-guided video segmentation model. An image encoder and neck turn each frame into features, and a mask decoder turns point or mask prompts into mask logits. For video, a memory path stores each tracked mask and carries it to later frames.</p>
 <figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2062" height="1516" alt="Auto-labeling system. Top: an image encoder and neck feed point- and mask-prompt decoding, and memory attention with a memory bank carries tracked objects between frames. Mask logits go to a CPU service that writes COCO polygons and RLE masks. Bottom: the finished labels are captioned in three stages, an object caption per mask, a relation caption of each mask in the image, and an image caption. Captions are checked, with a second review for unsure cases, and linked to the instance annotations. Object and image captions feed training of the caption-trained upgrade of the open-vocabulary detector. Relation captions are stored with the labels and not used in that training."><figcaption>The GPU service runs the model, and a CPU service turns its mask logits into COCO polygons and RLE masks.</figcaption></figure>
-<p>The model runs as TensorRT engines from an existing open-source export, split into separate graphs. I reimplemented token pruning so that memory attention runs sparse, with the model weights unchanged.</p>
+<p>The model runs as TensorRT engines from an existing open-source export, split into separate graphs. For sparse memory attention, I reimplemented token pruning, with the model weights unchanged.</p>
 </section>
 <section>
 <h2>Image labeling</h2>

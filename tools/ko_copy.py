@@ -201,7 +201,7 @@ PAGES = {
         "role": "",
         "method": [
             "ROS trigger가 들어올 때마다 ArUco board를 Zivid로 찍고, robot tool pose를 읽고, point cloud를 함께 써서 marker pose를 추정합니다.",
-            "새 pose 쌍이 들어올 때마다 해를 다시 구합니다. AX = YB를 푸는 batch solver와 OpenCV Park method가 camera-to-robot transform Y, 곧 robot base frame 기준 camera pose를 추정합니다. A는 robot base frame 기준 tool pose, B는 camera frame 기준 board pose, X는 tool 기준 board pose입니다. Residual error의 평균과 표준편차는 capture마다 publish합니다.",
+            "새 pose 쌍이 들어올 때마다 해를 다시 구합니다. Camera는 로봇 밖에 고정되어 있고 ArUco board는 end effector에 달려 있으므로, capture마다 AX = YB가 성립합니다. A는 robot base frame 기준 end effector pose, B는 camera frame 기준 board pose, X는 end effector 기준 board pose(고정값), Y는 robot base frame 기준 camera pose(고정값)입니다. AX = YB를 푸는 batch solver와 OpenCV Park method가 camera-to-robot transform인 Y를 추정합니다. Residual error의 평균과 표준편차는 capture마다 publish합니다.",
             "Capture와 pose 쌍을 저장하므로, 중단된 session을 이어서 진행할 수 있습니다. 종료 요청이 오면 최종 calibration matrix를 저장합니다.",
             "별도 validation node가 저장된 matrix를 불러와, marker마다 robot base frame 기준 위치와 자세를 보고합니다.",
         ],
@@ -336,7 +336,7 @@ EXTRA_SECTIONS = {
 <h2>모델 구조</h2>
 <p>Policy는 Diffusion Policy입니다. 최근 몇 개의 wrist frame과 robot state를 봅니다. Robot state는 현재 pose 기준 fingertip pose, episode 시작 기준 rotation, gripper width입니다. Rotation은 6D 표현을 씁니다.</p>
 <p>Image encoder는 CLIP으로 사전학습한 ViT이고, policy와 함께 fine-tuning합니다. Attention pooling이 frame마다 feature 하나를 만듭니다. Image feature와 robot state가 1D U-Net denoiser의 global conditioning이 됩니다. Denoiser는 noise가 섞인 action sequence에서 출발해 DDIM 단계를 반복하며 noise를 걷어 냅니다. 출력은 현재 pose 기준으로 이어질 fingertip pose의 짧은 sequence이고, 각 pose에 gripper width가 붙습니다.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="딸기 작업용 Diffusion Policy. RGB frame이 image encoder를 거쳐 RGB feature가 됩니다. RGB feature와 robot state가 학습된 denoising network의 global conditioning이 되고, network는 denoising 단계를 반복해 noise 섞인 action sequence를 action sequence로 바꿉니다. Action sequence는 로봇 쪽으로 넘어갑니다."></figure>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="딸기 작업용 Diffusion Policy. RGB frame이 학습하는 image encoder(CLIP으로 사전학습한 ViT)를 거쳐 RGB feature가 됩니다. RGB feature와 robot state가 학습된 denoising network의 global conditioning이 되고, network는 denoising 단계를 반복해 noise 섞인 action sequence를 action sequence로 바꿉니다. Action sequence는 로봇 쪽으로 넘어갑니다."></figure>
 </section>
 <section>
 <h2>학습</h2>

@@ -117,7 +117,7 @@
 <h2>Model structure</h2>
 <p>The policy is Diffusion Policy. It looks at a short history of wrist frames and robot state. Robot state here means the fingertip pose relative to the current pose, the rotation relative to the start of the episode, and the gripper width. Rotations use a 6D representation.</p>
 <p>The image encoder is a CLIP‑pretrained ViT, fine‑tuned together with the policy, and attention pooling turns each frame into one feature. Image features and robot state form the global conditioning of a 1D U‑Net denoiser. Starting from a noisy action sequence, the denoiser removes noise over repeated DDIM steps. Its output is a short sequence of future fingertip poses, relative to the current pose, each with a gripper width.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="Diffusion Policy for the strawberry tasks. RGB frames go through an image encoder to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="Diffusion Policy for the strawberry tasks. RGB frames go through a trained image encoder, a CLIP-pretrained ViT, to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
 </section>
 <section>
 <h2>Training</h2>

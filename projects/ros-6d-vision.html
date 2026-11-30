@@ -63,7 +63,7 @@
 <h2>Method</h2>
 <ol>
 <li>Each ROS trigger captures a Zivid frame of an ArUco board, reads the robot tool pose, and estimates the marker poses with help from the point cloud.</li>
-<li>Every new pose pair updates the solution. A batch solver for AX = YB and the OpenCV Park method estimate the camera‑to‑robot transform Y, the camera pose in the robot base frame. A is the tool pose in the robot base frame, B the board pose in the camera frame, and X the board pose relative to the tool. The mean and standard deviation of the residual error are published after each capture.</li>
+<li>Every new pose pair updates the solution. The camera is fixed outside the robot and the ArUco board is mounted on the end effector, so each capture gives AX = YB. A is the end‑effector pose in the robot base frame, B the board pose in the camera frame, X the fixed board pose relative to the end effector, and Y the fixed camera pose in the robot base frame. A batch solver for AX = YB and the OpenCV Park method estimate Y, the camera‑to‑robot transform. The mean and standard deviation of the residual error are published after each capture.</li>
 <li>Captures and pose pairs are saved, so an interrupted session can resume. A stop request writes the final calibration matrix.</li>
 <li>A separate validation node loads the saved matrix and reports each marker&#x27;s position and orientation in the robot base frame.</li>
 </ol>
