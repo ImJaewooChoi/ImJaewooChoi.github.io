@@ -137,7 +137,7 @@ PAGES = {
         "problem": "The robot has to assemble a part that has no CAD model. At run time it has only a 2D camera, so it needs the target 6D tool pose from that image.",
         "role": "I built the pose pipeline, from image matching to the target 6D tool pose. This work is the basis of Korean Patent 10-2694987, on which I am a co-inventor.",
         "method": [
-            "Segmentation finds the target ROI in the live 2D image, and the ROI is converted to grayscale. LightGlue matches keypoints in the ROI to keypoints in the image of the stored reference RGB-D capture.",
+            "Segmentation finds the target region in the live 2D image, and that region is converted to grayscale. LightGlue matches keypoints in the region to keypoints in the image of the stored reference RGB-D capture.",
             "An epipolar filter with essential-matrix RANSAC removes matches that break the two-view geometry. Each remaining match takes its depth from the reference capture, and matches without valid depth are dropped.",
             "solvePnP with RANSAC turns the 3D-2D matches into the metric pose of the part frame O in the live camera frame. Chaining that pose with the eye-to-hand calibration and the stored reference tool pose gives the target 6D tool pose.",
         ],
@@ -725,8 +725,8 @@ ARCH = {
 EXTRA_SECTIONS = {
     "cad-free-assembly": """<section>
 <h2>System diagram</h2>
-<p>The reference RGB-D capture is taken once. At run time, segmentation finds the target ROI in the 2D camera image, and the ROI is converted to grayscale before matching.</p>
-<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2361" height="708" alt="CAD-free assembly system. A reference RGB-D capture is taken once. At run time, segmentation finds the target ROI in the 2D camera image, and the ROI is converted to grayscale. LightGlue matches its keypoints to the reference image, and an epipolar filter with essential-matrix RANSAC removes matches that break the two-view geometry. The reference depth turns the remaining matches into 3D-2D matches, and solvePnP with RANSAC gives the metric pose of the part frame O in the live camera frame. A transform chain with the eye-to-hand calibration and the stored reference tool pose gives the target 6D tool pose for robot motion."></figure>
+<p>The reference RGB-D capture is taken once. At run time, segmentation finds the target region in the 2D camera image, and that region is converted to grayscale before matching.</p>
+<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2361" height="708" alt="CAD-free assembly system. A reference RGB-D capture is taken once. At run time, segmentation finds the target region in the 2D camera image, and that region is converted to grayscale. LightGlue matches its keypoints to the reference image, and an epipolar filter with essential-matrix RANSAC removes matches that break the two-view geometry. The reference depth turns the remaining matches into 3D-2D matches, and solvePnP with RANSAC gives the metric pose of the part frame O in the live camera frame. A transform chain with the eye-to-hand calibration and the stored reference tool pose gives the target 6D tool pose for robot motion."></figure>
 </section>
 """,
     "bin-picking": """<section>

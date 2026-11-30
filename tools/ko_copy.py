@@ -77,7 +77,7 @@ PAGES = {
     "language-distilled-segmentation": {
         "title": "RT100용 open-vocabulary perception과 mapping",
         "nav_title": "RT100 open-vocabulary perception",
-        "result": "RT100 과수원 차량의 자율주행 vision stack에 배포되어 Jetson Orin Nano에서 TensorRT로 돌아가고 있습니다. 그 자리에서 caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.",
+        "result": "RT100 과수원 차량의 자율주행 vision stack에 배포되어 Jetson Orin Nano에서 TensorRT로 돌아가고 있습니다. RT100에서는 caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.",
         "role_line": "첫 배포 모델과 업그레이드를 학습해 RT100에 배포했고, occupancy grid mapping을 구현했습니다.",
         "desc": "RT100 자율주행 vision stack의 open-vocabulary vision perception model입니다. 첫 배포부터 caption 학습 업그레이드까지의 과정과, instance mask로 만든 occupancy grid를 다룹니다. Jetson Orin Nano에서 TensorRT로 돌아갑니다.",
         "thumb_alt": "업그레이드한 모델(caption으로 학습한 open-vocabulary detector)의 구조도.",
@@ -142,7 +142,7 @@ PAGES = {
         "problem": "CAD model이 없는 부품을 로봇이 조립해야 합니다. 실행 중에는 2D camera만 쓸 수 있으므로, 그 image에서 목표 6D tool pose를 구해야 합니다.",
         "role": F("Image matching부터 목표 6D tool pose까지 pose pipeline을 만들었습니다. 이 작업은 한국 특허 {patent}의 기반이며, 저는 이 특허의 공동 발명자입니다."),
         "method": [
-            "Segmentation으로 실시간 2D image에서 대상 ROI를 잡고, 이 ROI를 grayscale로 바꿉니다. LightGlue가 ROI의 keypoint를 미리 저장한 reference RGB-D capture의 image keypoint와 matching합니다.",
+            "Segmentation으로 실시간 2D image에서 대상 영역을 찾고, 이 영역을 grayscale로 바꿉니다. LightGlue가 이 영역의 keypoint를 미리 저장한 reference RGB-D capture의 image keypoint와 matching합니다.",
             "Essential-matrix RANSAC을 쓰는 epipolar filter가 two-view geometry에 맞지 않는 match를 지웁니다. 남은 match는 reference capture에서 depth를 가져오고, 유효한 depth가 없는 match는 버립니다.",
             "solvePnP와 RANSAC이 3D-2D match에서 현재 camera frame 기준 부품 frame O의 metric pose를 구합니다. 이 pose를 eye-to-hand calibration, 저장된 reference tool pose와 이어 목표 6D tool pose를 얻습니다.",
         ],
@@ -297,15 +297,15 @@ ARCH = {
     },
     ("language-distilled-segmentation", "Upgrade: caption-trained detector"): {
         "alt": F("업그레이드한 모델(caption으로 학습한 open-vocabulary detector)의 구조도. Frozen image encoder 뒤에 multi-scale projector와 three-layer decoder가 붙고, decoder query가 mask head, box head, class head로 이어집니다. Category name은 학습 가능한 text encoder를 거쳐 query를 고르고 class 점수를 매깁니다. 학습 때만 쓰는 branch에서는 object caption과 image caption이 frozen teacher text encoder를 거쳐 matched query, pooled image feature와 정렬됩니다."),
-        "caption": "업그레이드한 모델. 실선 경로는 inference에 쓰이며, 이때 text 입력은 category name입니다. Object caption과 image caption을 포함한 파선 경로는 학습 때만 씁니다.",
+        "caption": "업그레이드한 모델. 실선 경로는 inference에 쓰이며, 이때 text 입력은 category name입니다. Object caption과 image caption을 포함한 파선 경로는 학습 때만 쓰입니다.",
     },
 }
 
 EXTRA_SECTIONS = {
     "cad-free-assembly": """<section>
 <h2>시스템 구성도</h2>
-<p>Reference RGB-D capture는 한 번만 찍습니다. 실행 중에는 segmentation으로 2D camera image에서 대상 ROI를 잡고, grayscale로 바꾼 뒤 matching합니다.</p>
-<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2361" height="708" alt="CAD-free assembly 시스템. Reference RGB-D capture는 한 번만 찍습니다. 실행 중에는 segmentation으로 2D camera image에서 대상 ROI를 잡고 grayscale로 바꿉니다. LightGlue가 그 keypoint를 reference image와 matching하고, essential-matrix RANSAC을 쓰는 epipolar filter가 two-view geometry에 맞지 않는 match를 지웁니다. Reference depth가 남은 match를 3D-2D match로 바꾸고, solvePnP와 RANSAC이 현재 camera frame 기준 부품 frame O의 metric pose를 구합니다. Eye-to-hand calibration과 저장된 reference tool pose로 이어지는 transform chain이 robot motion에 쓸 목표 6D tool pose를 줍니다."></figure>
+<p>Reference RGB-D capture는 한 번만 찍습니다. 실행 중에는 segmentation으로 2D camera image에서 대상 영역을 찾고, grayscale로 바꾼 뒤 matching합니다.</p>
+<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2361" height="708" alt="CAD-free assembly 시스템. Reference RGB-D capture는 한 번만 찍습니다. 실행 중에는 segmentation으로 2D camera image에서 대상 영역을 찾고 grayscale로 바꿉니다. LightGlue가 그 keypoint를 reference image와 matching하고, essential-matrix RANSAC을 쓰는 epipolar filter가 two-view geometry에 맞지 않는 match를 지웁니다. Reference depth가 남은 match를 3D-2D match로 바꾸고, solvePnP와 RANSAC이 현재 camera frame 기준 부품 frame O의 metric pose를 구합니다. Eye-to-hand calibration과 저장된 reference tool pose로 이어지는 transform chain이 robot motion에 쓸 목표 6D tool pose를 줍니다."></figure>
 </section>
 """,
     "bin-picking": """<section>

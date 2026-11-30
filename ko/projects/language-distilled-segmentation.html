@@ -53,7 +53,7 @@
 <main id="content">
 <h1>RT100용 open‑vocabulary perception과 mapping</h1>
 <p class="meta">Daedong AILab, Senior AI Researcher, 2024년 5월–현재.</p>
-<p class="lead"><span class="quiet">결과:</span> RT100 과수원 차량의 자율주행 vision stack에 배포되어 Jetson Orin Nano에서 TensorRT로 돌아가고 있습니다. 그 자리에서 caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.</p><p class="lead"><span class="quiet">역할:</span> 첫 배포 모델과 업그레이드를 학습해 RT100에 배포했고, occupancy grid mapping을 구현했습니다.</p>
+<p class="lead"><span class="quiet">결과:</span> RT100 과수원 차량의 자율주행 vision stack에 배포되어 Jetson Orin Nano에서 TensorRT로 돌아가고 있습니다. RT100에서는 caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.</p><p class="lead"><span class="quiet">역할:</span> 첫 배포 모델과 업그레이드를 학습해 RT100에 배포했고, occupancy grid mapping을 구현했습니다.</p>
 
 <section>
 <h2>문제</h2>
@@ -106,7 +106,7 @@
 <p>첫 배포 모델은 class name만 보고 학습했고, SigLIP2 text encoder도 고정돼 있었습니다. 업그레이드한 모델은 compact text encoder를 object caption과 image caption으로 학습해, class name보다 풍부한 text를 배웁니다. Occupancy grid에는 instance mask가 필요하므로, 업그레이드한 모델에도 첫 배포 모델처럼 mask head를 달았습니다.</p>
 <h3>업그레이드: caption으로 학습한 detector</h3>
 <p>업그레이드한 모델은 query‑based transformer detector입니다. Frozen DINOv3 backbone 뒤에 multi‑scale projector와 three‑layer decoder가 붙습니다. Inference 때는 학습된 compact text encoder가 어떤 category name 목록이든 embedding하고, 그 embedding으로 decoder query를 고르고 class마다 점수를 매깁니다. Mask head는 가장 해상도가 높은 feature를 decoder query와 함께 읽고, mask를 원본 이미지 해상도로 돌려줍니다.</p>
-<figure class="arch"><img src="/assets/figures/open-vocab-upgrade.png" width="2042" height="1267" alt="업그레이드한 모델(caption으로 학습한 open-vocabulary detector)의 구조도. Frozen image encoder 뒤에 multi-scale projector와 three-layer decoder가 붙고, decoder query가 mask head, box head, class head로 이어집니다. Category name은 학습 가능한 text encoder를 거쳐 query를 고르고 class 점수를 매깁니다. 학습 때만 쓰는 branch에서는 object caption과 image caption이 frozen teacher text encoder를 거쳐 matched query, pooled image feature와 정렬됩니다."><figcaption>업그레이드한 모델. 실선 경로는 inference에 쓰이며, 이때 text 입력은 category name입니다. Object caption과 image caption을 포함한 파선 경로는 학습 때만 씁니다.</figcaption></figure>
+<figure class="arch"><img src="/assets/figures/open-vocab-upgrade.png" width="2042" height="1267" alt="업그레이드한 모델(caption으로 학습한 open-vocabulary detector)의 구조도. Frozen image encoder 뒤에 multi-scale projector와 three-layer decoder가 붙고, decoder query가 mask head, box head, class head로 이어집니다. Category name은 학습 가능한 text encoder를 거쳐 query를 고르고 class 점수를 매깁니다. 학습 때만 쓰는 branch에서는 object caption과 image caption이 frozen teacher text encoder를 거쳐 matched query, pooled image feature와 정렬됩니다."><figcaption>업그레이드한 모델. 실선 경로는 inference에 쓰이며, 이때 text 입력은 category name입니다. Object caption과 image caption을 포함한 파선 경로는 학습 때만 쓰입니다.</figcaption></figure>
 <h3>업그레이드 학습</h3>
 <p>학습에는 category name, object caption, image caption을 씁니다. Caption embedding을 offline으로 미리 계산해 둔 frozen language teacher가 caption을 matched query, pooled image feature와 정렬하고, 관련 있는 negative의 가중치를 다시 매깁니다. Mask는 matching을 거쳐 BCE/Dice loss로 학습합니다. Caption은 학습 때만 쓰므로 inference 비용이 늘지 않습니다.</p>
 <h3>Mask를 occupancy grid로</h3>
