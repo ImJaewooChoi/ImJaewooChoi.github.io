@@ -63,7 +63,7 @@ PAGES = {
     "language-distilled-segmentation": {
         "title": "Open-vocabulary perception and mapping for RT100",
         "nav_title": "RT100 open-vocabulary perception",
-        "result": "Runs as the vision perception model in the RT100 orchard vehicle's autonomous-driving vision stack, on Jetson Orin Nano with TensorRT. The caption-trained upgrade replaced the initial release.",
+        "result": "Deployed and running in the RT100 orchard vehicle's autonomous-driving vision stack on Jetson Orin Nano with TensorRT. The caption-trained upgrade replaced the initial release there.",
         "role_line": "Trained the model and its upgrade, deployed both on RT100, and wrote the occupancy-grid mapping.",
         "desc": "The open-vocabulary vision perception model in the RT100 autonomous-driving vision stack, from its initial release to a caption-trained upgrade, and the occupancy grid built from its instance masks. Runs on Jetson Orin Nano with TensorRT.",
         "video": None,
@@ -97,7 +97,7 @@ PAGES = {
                 "The point cloud is reduced to voxels, and each voxel center is projected into the camera image. Instance-mask-selected point-cloud voxels, plus virtual voxels added from valid anchor depths, are mapped to a navigable occupancy grid (post-processing). Decay lets cells that are no longer observed fade out. Hysteresis keeps a cell from flipping between free and occupied. Cost inflation keeps planned paths clear of obstacle edges. Navigation reads this grid.",
             ),
         ],
-        "outcome": "The upgrade exports to ONNX and TensorRT, with parity checks against PyTorch and ONNX Runtime.",
+        "outcome": "On production RT100 vehicles, the instance masks of the deployed model feed the occupancy grid that navigation reads.",
     },
     "auto-labeling": {
         "title": "Prompt-guided image and video auto-labeling",
@@ -116,7 +116,6 @@ PAGES = {
             "Open-weight vision-language models caption each labeled object, its relation to the image, and the whole image.",
         ],
         "outcome": "The pipeline is deployed at Daedong AILab. Its labels trained the open-vocabulary perception model and its upgrade.",
-        "stack": "TensorRT, open-weight vision-language models, and COCO.",
     },
     "strawberry-cultivation": {
         "title": "Strawberry cultivation tasks",
@@ -128,7 +127,6 @@ PAGES = {
         "role": "I led the data pipeline and Diffusion Policy training, and every stage in the flow below except the robot-side post-processing is my work.",
         "method": [],
         "outcome": "The three task policies run on the cultivation robot.",
-        "stack": "UMI, GoPro, IMU, ORB-SLAM3, and Diffusion Policy.",
     },
     "cad-free-assembly": {
         "title": "CAD-free assembly",
@@ -159,7 +157,6 @@ PAGES = {
             + "</div>"
         ),
         "outcome": "",
-        "stack": "LightGlue, solvePnP with RANSAC, and eye-to-hand calibration.",
     },
     "bin-picking": {
         "title": "CAD-based bin picking",
@@ -181,32 +178,32 @@ PAGES = {
             f"Eye-to-hand calibration gives {tf_html('B', 'C')}. "
             "P<sub>s</sub> and P<sub>t</sub> are the principal-axis frames of the segmented scene points and of the template.</p>\n"
             + BINPICK_EQUATIONS
-            + "\n<p>The first line builds the template once per pick pose, offline. "
+            + "\n<p>In the first line, <span class=\"tf\"><sup>O</sup>p<sub>i</sub></span> is a CAD-model surface point kept by hidden-point removal for that pick pose, "
+            'and <span class="tf"><sup>E</sup>p<sub>i</sub></span> is the same point in the tool frame. This template is built once per pick pose, offline. '
             "The second line is the PCA initialization, and the third is nearest-neighbour point-to-point ICP started from it, "
             'where <span class="tf"><sup>C</sup>q<sub>j(i)</sub></span> is the segmented point nearest to template point i. '
             "For each segmented object, ICP runs once per pick pose, and the best-scoring fit that passes the fitness and RMSE checks is kept. "
-            "The fourth line maps the kept pose into the robot base frame. The object pose in the camera frame follows from it and is not estimated separately.</p>"
+            f"The fourth line maps the kept pose into the robot base frame. E is the tool frame on the end effector, so {tf_html('B', 'E')} goes to the robot side as the target tool pose with no extra offset. "
+            "The object pose in the camera frame follows from it and is not estimated separately.</p>"
             + "</div>"
         ),
         "outcome": "",
-        "stack": "An instance segmentation model, PCA, and point-to-point ICP.",
     },
     "ros-6d-vision": {
         "title": "Eye-to-hand calibration automation",
-        "result": "Calibration runs from ROS triggers, and the residual error is reported after every capture. A separate validation step outputs marker poses in the robot base frame. The calibration tools are deployed and in use.",
-        "role_line": "Built the eye-to-hand calibration automation and its validation step.",
-        "desc": "Automated eye-to-hand calibration for a Zivid camera fixed outside the robot: ArUco board capture, eye-to-hand solve with residual error, and a validation step.",
+        "result": "Deployed and in use. Each ROS trigger updates the camera-to-robot calibration and reports its residual error.",
+        "role_line": "Built the eye-to-hand calibration automation and its validation node.",
+        "desc": "Deployed eye-to-hand calibration automation for a Zivid camera fixed outside the robot: ArUco board capture, a camera-to-robot solve with residual error, and a validation node.",
         "video": None,
         "problem": "A camera fixed outside the robot (eye-to-hand) measures poses in its own frame. The robot needs them in its base frame, so the camera-to-robot transform has to be calibrated and then checked.",
         "role": "",
         "method": [
             "Each ROS trigger captures a Zivid frame of an ArUco board, reads the robot tool pose, and estimates the marker poses with help from the point cloud.",
-            "Every new pose pair updates the solution. A batch AX = YB solver and the OpenCV Park method estimate the camera-to-robot transform, and the mean and standard deviation of the residual error are published after each capture.",
+            "Every new pose pair updates the solution. A batch solver for AX = YB and the OpenCV Park method estimate the camera-to-robot transform Y, the camera pose in the robot base frame. A is the tool pose in the robot base frame, B the board pose in the camera frame, and X the board pose relative to the tool. The mean and standard deviation of the residual error are published after each capture.",
             "Captures and pose pairs are saved, so an interrupted session can resume. A stop request writes the final calibration matrix.",
             "A separate validation node loads the saved matrix and reports each marker's position and orientation in the robot base frame.",
         ],
         "outcome": "",
-        "stack": "ROS, Zivid, ArUco, OpenCV (Park hand-eye method), and a batch AX = YB solver.",
     },
     "license-plate": {
         "title": "License plate recognition",
@@ -221,7 +218,6 @@ PAGES = {
             "OCR reads the letters and digits.",
         ],
         "outcome": "",
-        "stack": "Object detection and OCR.",
     },
 }
 
@@ -749,7 +745,7 @@ EXTRA_SECTIONS = {
 <h2>Model structure</h2>
 <p>The pipeline uses an existing prompt-guided video segmentation model. An image encoder and neck turn each frame into features, and a mask decoder turns point or mask prompts into mask logits. For video, a memory path stores each tracked mask and carries it to later frames.</p>
 <figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2040" height="1500" alt="Auto-labeling system. Top: an image encoder and neck feed point- and mask-prompt decoding, and memory attention with a memory bank carries tracked objects between frames. Mask logits go to a CPU service that writes COCO polygons and RLE masks. Bottom: the finished labels are captioned in three stages, an object caption per mask, a relation caption of each mask in the image, and an image caption. Captions are checked, with a second review for unsure cases, and linked to the instance annotations. Object and image captions feed training of the caption-trained upgrade of the open-vocabulary detector. Relation captions are stored with the labels and not used in that training."><figcaption>The GPU service runs the model, and a CPU service turns its mask logits into COCO polygons and RLE masks.</figcaption></figure>
-<p>The model runs on an existing open-source TensorRT export that splits it into separate graphs. I reimplemented token pruning so that memory attention runs sparse, and checked it with a parity test. The model weights stay unchanged.</p>
+<p>The model runs as TensorRT engines from an existing open-source export, split into separate graphs. I reimplemented token pruning so that memory attention runs sparse, with the model weights unchanged.</p>
 </section>
 <section>
 <h2>Image labeling</h2>

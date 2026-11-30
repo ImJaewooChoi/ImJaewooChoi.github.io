@@ -77,7 +77,7 @@ PAGES = {
     "language-distilled-segmentation": {
         "title": "RT100용 open-vocabulary perception과 mapping",
         "nav_title": "RT100 open-vocabulary perception",
-        "result": "RT100 과수원 차량의 자율주행 vision stack에 vision perception model로 배포되어, Jetson Orin Nano에서 TensorRT로 돌아갑니다. Caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.",
+        "result": "RT100 과수원 차량의 자율주행 vision stack에 배포되어 Jetson Orin Nano에서 TensorRT로 돌아가고 있습니다. 그 자리에서 caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.",
         "role_line": "첫 배포 모델과 업그레이드를 학습해 RT100에 배포했고, occupancy grid mapping을 구현했습니다.",
         "desc": "RT100 자율주행 vision stack의 open-vocabulary vision perception model입니다. 첫 배포부터 caption 학습 업그레이드까지의 과정과, instance mask로 만든 occupancy grid를 다룹니다. Jetson Orin Nano에서 TensorRT로 돌아갑니다.",
         "thumb_alt": "업그레이드한 모델(caption으로 학습한 open-vocabulary detector)의 구조도.",
@@ -105,7 +105,7 @@ PAGES = {
                 "Point cloud를 voxel로 줄이고, 각 voxel 중심을 camera image에 투영합니다. Instance mask로 고른 point-cloud voxel과, 유효한 anchor depth에서 더한 virtual voxel을 occupancy grid에 올립니다(후처리). 더 이상 관측되지 않는 cell은 decay로 서서히 지워집니다. Hysteresis는 cell이 free와 occupied 사이에서 뒤집히지 않게 잡아 줍니다. Cost inflation은 계획 경로가 장애물 가장자리에서 떨어지게 합니다. Navigation은 이 grid를 읽습니다.",
             ),
         ],
-        "outcome": "업그레이드한 모델은 ONNX와 TensorRT로 export되며, PyTorch, ONNX Runtime과 parity check를 거칩니다.",
+        "outcome": "양산 RT100 차량에서는 배포된 모델의 instance mask가 navigation이 읽는 occupancy grid로 이어집니다.",
     },
     "auto-labeling": {
         "title": "Prompt 기반 image·video auto-labeling",
@@ -181,25 +181,27 @@ PAGES = {
             f"Eye-to-hand calibration으로 {tf_html('B', 'C')}를 구합니다. "
             "P<sub>s</sub>와 P<sub>t</sub>는 각각 segment된 scene point와 template의 principal-axis frame입니다.</p>\n"
             + BINPICK_EQUATIONS
-            + "\n<p>첫 줄은 pick pose마다 offline으로 template을 한 번 만듭니다. "
+            + "\n<p>첫 줄의 <span class=\"tf\"><sup>O</sup>p<sub>i</sub></span>는 그 pick pose에서 hidden-point removal로 남긴 CAD model 표면 point이고, "
+            '<span class="tf"><sup>E</sup>p<sub>i</sub></span>는 같은 point를 tool frame으로 옮긴 것입니다. 이 template은 pick pose마다 offline으로 한 번 만듭니다. '
             "둘째 줄은 PCA 초기화이고, 셋째 줄은 여기서 시작하는 nearest-neighbour point-to-point ICP입니다. "
             '<span class="tf"><sup>C</sup>q<sub>j(i)</sub></span>는 template point i에 가장 가까운 segment된 point입니다. '
             "Segment된 object마다 pick pose별로 ICP를 돌리고, fitness와 RMSE 검사를 통과한 fit 중 점수가 가장 높은 것 하나를 남깁니다. "
-            "넷째 줄은 남긴 pose를 robot base frame으로 옮깁니다. Camera frame 기준 object pose는 여기서 따라 나오며 따로 추정하지 않습니다.</p>"
+            f"넷째 줄은 남긴 pose를 robot base frame으로 옮깁니다. E가 end effector의 tool frame이므로, {tf_html('B', 'E')}를 별도 offset 없이 목표 tool pose로 로봇 쪽에 넘깁니다. "
+            "Camera frame 기준 object pose는 여기서 따라 나오며 따로 추정하지 않습니다.</p>"
             + "</div>"
         ),
         "outcome": "",
     },
     "ros-6d-vision": {
         "title": "Eye-to-hand calibration 자동화",
-        "result": "ROS trigger로 calibration을 돌리고, capture마다 residual error를 보고합니다. 별도 검증 단계는 robot base frame 기준 marker pose를 출력합니다. Calibration 도구는 배포되어 쓰이고 있습니다.",
-        "role_line": "Eye-to-hand calibration 자동화와 검증 단계를 만들었습니다.",
-        "desc": "로봇 밖에 고정한 Zivid camera의 eye-to-hand calibration 자동화입니다. ArUco board capture, residual error를 보고하는 eye-to-hand solve, 검증 단계로 이뤄집니다.",
+        "result": "배포되어 쓰이고 있습니다. ROS trigger마다 camera-to-robot calibration을 갱신하고 residual error를 보고합니다.",
+        "role_line": "Eye-to-hand calibration 자동화와 validation node를 만들었습니다.",
+        "desc": "로봇 밖에 고정한 Zivid camera용으로 배포한 eye-to-hand calibration 자동화입니다. ArUco board capture, residual error를 보고하는 camera-to-robot solve, validation node로 이뤄집니다.",
         "problem": "로봇 밖에 고정한 camera(eye-to-hand)는 pose를 camera frame 기준으로 측정합니다. 로봇은 robot base frame 기준 pose가 필요하므로, camera와 로봇 사이 transform을 calibration하고 검증해야 합니다.",
         "role": "",
         "method": [
             "ROS trigger가 들어올 때마다 ArUco board를 Zivid로 찍고, robot tool pose를 읽고, point cloud를 함께 써서 marker pose를 추정합니다.",
-            "새 pose 쌍이 들어올 때마다 해를 다시 구합니다. Batch AX = YB solver와 OpenCV Park method가 camera-to-robot transform을 추정하고, capture마다 residual error의 평균과 표준편차를 publish합니다.",
+            "새 pose 쌍이 들어올 때마다 해를 다시 구합니다. AX = YB를 푸는 batch solver와 OpenCV Park method가 camera-to-robot transform Y, 곧 robot base frame 기준 camera pose를 추정합니다. A는 robot base frame 기준 tool pose, B는 camera frame 기준 board pose, X는 tool 기준 board pose입니다. Residual error의 평균과 표준편차는 capture마다 publish합니다.",
             "Capture와 pose 쌍을 저장하므로, 중단된 session을 이어서 진행할 수 있습니다. 종료 요청이 오면 최종 calibration matrix를 저장합니다.",
             "별도 validation node가 저장된 matrix를 불러와, marker마다 robot base frame 기준 위치와 자세를 보고합니다.",
         ],
@@ -322,7 +324,7 @@ EXTRA_SECTIONS = {
 <h2>모델 구조</h2>
 <p>Pipeline은 기존 prompt 기반 video segmentation 모델을 씁니다. Image encoder와 neck이 frame마다 feature를 만들고, mask decoder가 point prompt나 mask prompt를 mask logit으로 바꿉니다. Video에서는 memory 경로가 추적 중인 mask를 저장해 이후 frame으로 넘깁니다.</p>
 <figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2040" height="1500" alt="Auto-labeling 시스템. 위쪽에서는 image encoder와 neck이 point-prompt decoding과 mask-prompt decoding으로 이어지고, memory bank를 쓰는 memory attention이 frame 사이로 추적 대상을 넘깁니다. Mask logit은 COCO polygon과 RLE mask를 쓰는 CPU service로 갑니다. 아래쪽에서는 완성된 label에 세 단계로 caption을 답니다. Mask마다 object caption, image 안에서 각 mask가 맺는 relation caption, 그리고 image caption입니다. Caption은 검토를 거치고 확신이 낮은 경우는 다시 검토한 뒤 instance annotation에 연결합니다. Object caption과 image caption은 open-vocabulary detector 업그레이드의 학습에 쓰입니다. Relation caption은 label과 함께 저장하고 그 학습에는 쓰지 않습니다."><figcaption>GPU service가 모델을 돌리고, CPU service가 mask logit을 COCO polygon과 RLE mask로 바꿉니다.</figcaption></figure>
-<p>모델은 공개된 open-source TensorRT export 위에서 돌아가며, 이 export가 모델을 여러 graph로 나눕니다. Memory attention이 sparse하게 돌도록 token pruning을 다시 구현했고, parity test로 확인했습니다. Model weight는 바꾸지 않습니다.</p>
+<p>모델은 공개된 open-source export로 만든 TensorRT engine으로 돌아가며, 여러 graph로 나뉘어 있습니다. Memory attention이 sparse하게 돌도록 token pruning을 다시 구현했고, model weight는 바꾸지 않았습니다.</p>
 </section>
 <section>
 <h2>Image labeling</h2>

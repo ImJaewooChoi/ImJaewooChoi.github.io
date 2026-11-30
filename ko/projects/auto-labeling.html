@@ -77,7 +77,7 @@
 <h2>모델 구조</h2>
 <p>Pipeline은 기존 prompt 기반 video segmentation 모델을 씁니다. Image encoder와 neck이 frame마다 feature를 만들고, mask decoder가 point prompt나 mask prompt를 mask logit으로 바꿉니다. Video에서는 memory 경로가 추적 중인 mask를 저장해 이후 frame으로 넘깁니다.</p>
 <figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2040" height="1500" alt="Auto-labeling 시스템. 위쪽에서는 image encoder와 neck이 point-prompt decoding과 mask-prompt decoding으로 이어지고, memory bank를 쓰는 memory attention이 frame 사이로 추적 대상을 넘깁니다. Mask logit은 COCO polygon과 RLE mask를 쓰는 CPU service로 갑니다. 아래쪽에서는 완성된 label에 세 단계로 caption을 답니다. Mask마다 object caption, image 안에서 각 mask가 맺는 relation caption, 그리고 image caption입니다. Caption은 검토를 거치고 확신이 낮은 경우는 다시 검토한 뒤 instance annotation에 연결합니다. Object caption과 image caption은 open-vocabulary detector 업그레이드의 학습에 쓰입니다. Relation caption은 label과 함께 저장하고 그 학습에는 쓰지 않습니다."><figcaption>GPU service가 모델을 돌리고, CPU service가 mask logit을 COCO polygon과 RLE mask로 바꿉니다.</figcaption></figure>
-<p>모델은 공개된 open‑source TensorRT export 위에서 돌아가며, 이 export가 모델을 여러 graph로 나눕니다. Memory attention이 sparse하게 돌도록 token pruning을 다시 구현했고, parity test로 확인했습니다. Model weight는 바꾸지 않습니다.</p>
+<p>모델은 공개된 open‑source export로 만든 TensorRT engine으로 돌아가며, 여러 graph로 나뉘어 있습니다. Memory attention이 sparse하게 돌도록 token pruning을 다시 구현했고, model weight는 바꾸지 않았습니다.</p>
 </section>
 <section>
 <h2>Image labeling</h2>

@@ -77,7 +77,7 @@
 <h2>Model structure</h2>
 <p>The pipeline uses an existing prompt‑guided video segmentation model. An image encoder and neck turn each frame into features, and a mask decoder turns point or mask prompts into mask logits. For video, a memory path stores each tracked mask and carries it to later frames.</p>
 <figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2040" height="1500" alt="Auto-labeling system. Top: an image encoder and neck feed point- and mask-prompt decoding, and memory attention with a memory bank carries tracked objects between frames. Mask logits go to a CPU service that writes COCO polygons and RLE masks. Bottom: the finished labels are captioned in three stages, an object caption per mask, a relation caption of each mask in the image, and an image caption. Captions are checked, with a second review for unsure cases, and linked to the instance annotations. Object and image captions feed training of the caption-trained upgrade of the open-vocabulary detector. Relation captions are stored with the labels and not used in that training."><figcaption>The GPU service runs the model, and a CPU service turns its mask logits into COCO polygons and RLE masks.</figcaption></figure>
-<p>The model runs on an existing open‑source TensorRT export that splits it into separate graphs. I reimplemented token pruning so that memory attention runs sparse, and checked it with a parity test. The model weights stay unchanged.</p>
+<p>The model runs as TensorRT engines from an existing open‑source export, split into separate graphs. I reimplemented token pruning so that memory attention runs sparse, with the model weights unchanged.</p>
 </section>
 <section>
 <h2>Image labeling</h2>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eye-to-hand calibration automation, Jaewoo Choi</title>
-<meta name="description" content="Automated eye-to-hand calibration for a Zivid camera fixed outside the robot: ArUco board capture, eye-to-hand solve with residual error, and a validation step.">
+<meta name="description" content="Deployed eye-to-hand calibration automation for a Zivid camera fixed outside the robot: ArUco board capture, a camera-to-robot solve with residual error, and a validation node.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Eye-to-hand calibration automation, Jaewoo Choi">
-<meta property="og:description" content="Automated eye-to-hand calibration for a Zivid camera fixed outside the robot: ArUco board capture, eye-to-hand solve with residual error, and a validation step.">
+<meta property="og:description" content="Deployed eye-to-hand calibration automation for a Zivid camera fixed outside the robot: ArUco board capture, a camera-to-robot solve with residual error, and a validation node.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
@@ -53,7 +53,7 @@
 <main id="content">
 <h1>Eye‑to‑hand calibration automation</h1>
 <p class="meta">PLAIF, Computer Vision Engineer, Jan. 2023–Apr. 2024.</p>
-<p class="lead"><span class="quiet">Result:</span> Calibration runs from ROS triggers, and the residual error is reported after every capture. A separate validation step outputs marker poses in the robot base frame. The calibration tools are deployed and in use.</p><p class="lead"><span class="quiet">Role:</span> Built the eye‑to‑hand calibration automation and its validation step.</p>
+<p class="lead"><span class="quiet">Result:</span> Deployed and in use. Each ROS trigger updates the camera‑to‑robot calibration and reports its residual error.</p><p class="lead"><span class="quiet">Role:</span> Built the eye‑to‑hand calibration automation and its validation node.</p>
 
 <section>
 <h2>Problem</h2>
@@ -63,7 +63,7 @@
 <h2>Method</h2>
 <ol>
 <li>Each ROS trigger captures a Zivid frame of an ArUco board, reads the robot tool pose, and estimates the marker poses with help from the point cloud.</li>
-<li>Every new pose pair updates the solution. A batch AX = YB solver and the OpenCV Park method estimate the camera‑to‑robot transform, and the mean and standard deviation of the residual error are published after each capture.</li>
+<li>Every new pose pair updates the solution. A batch solver for AX = YB and the OpenCV Park method estimate the camera‑to‑robot transform Y, the camera pose in the robot base frame. A is the tool pose in the robot base frame, B the board pose in the camera frame, and X the board pose relative to the tool. The mean and standard deviation of the residual error are published after each capture.</li>
 <li>Captures and pose pairs are saved, so an interrupted session can resume. A stop request writes the final calibration matrix.</li>
 <li>A separate validation node loads the saved matrix and reports each marker&#x27;s position and orientation in the robot base frame.</li>
 </ol>

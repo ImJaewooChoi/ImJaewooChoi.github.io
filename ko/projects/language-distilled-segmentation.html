@@ -53,7 +53,7 @@
 <main id="content">
 <h1>RT100용 open‑vocabulary perception과 mapping</h1>
 <p class="meta">Daedong AILab, Senior AI Researcher, 2024년 5월–현재.</p>
-<p class="lead"><span class="quiet">결과:</span> RT100 과수원 차량의 자율주행 vision stack에 vision perception model로 배포되어, Jetson Orin Nano에서 TensorRT로 돌아갑니다. Caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.</p><p class="lead"><span class="quiet">역할:</span> 첫 배포 모델과 업그레이드를 학습해 RT100에 배포했고, occupancy grid mapping을 구현했습니다.</p>
+<p class="lead"><span class="quiet">결과:</span> RT100 과수원 차량의 자율주행 vision stack에 배포되어 Jetson Orin Nano에서 TensorRT로 돌아가고 있습니다. 그 자리에서 caption으로 학습한 업그레이드가 첫 배포 모델을 대체했습니다.</p><p class="lead"><span class="quiet">역할:</span> 첫 배포 모델과 업그레이드를 학습해 RT100에 배포했고, occupancy grid mapping을 구현했습니다.</p>
 
 <section>
 <h2>문제</h2>
@@ -114,7 +114,7 @@
 </section>
 <section>
 <h2>결과</h2>
-<p>업그레이드한 모델은 ONNX와 TensorRT로 export되며, PyTorch, ONNX Runtime과 parity check를 거칩니다.</p>
+<p>양산 RT100 차량에서는 배포된 모델의 instance mask가 navigation이 읽는 occupancy grid로 이어집니다.</p>
 </section>
 <nav class="pager" aria-label="인접 프로젝트"><span></span><a href="/ko/#work">전체 작업</a><a href="/ko/projects/auto-labeling.html"><span class="dir quiet">다음</span>Auto‑labeling pipeline</a></nav>
 </main>

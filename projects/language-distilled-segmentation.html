@@ -53,7 +53,7 @@
 <main id="content">
 <h1>Open‑vocabulary perception and mapping for RT100</h1>
 <p class="meta">Daedong AILab, Senior AI Researcher, May 2024–Present.</p>
-<p class="lead"><span class="quiet">Result:</span> Runs as the vision perception model in the RT100 orchard vehicle&#x27;s autonomous‑driving vision stack, on Jetson Orin Nano with TensorRT. The caption‑trained upgrade replaced the initial release.</p><p class="lead"><span class="quiet">Role:</span> Trained the model and its upgrade, deployed both on RT100, and wrote the occupancy‑grid mapping.</p>
+<p class="lead"><span class="quiet">Result:</span> Deployed and running in the RT100 orchard vehicle&#x27;s autonomous‑driving vision stack on Jetson Orin Nano with TensorRT. The caption‑trained upgrade replaced the initial release there.</p><p class="lead"><span class="quiet">Role:</span> Trained the model and its upgrade, deployed both on RT100, and wrote the occupancy‑grid mapping.</p>
 
 <section>
 <h2>Problem</h2>
@@ -114,7 +114,7 @@
 </section>
 <section>
 <h2>Result</h2>
-<p>The upgrade exports to ONNX and TensorRT, with parity checks against PyTorch and ONNX Runtime.</p>
+<p>On production RT100 vehicles, the instance masks of the deployed model feed the occupancy grid that navigation reads.</p>
 </section>
 <nav class="pager" aria-label="Adjacent projects"><span></span><a href="/#work">All work</a><a href="/projects/auto-labeling.html"><span class="dir quiet">Next</span>Auto‑labeling pipeline</a></nav>
 </main>
