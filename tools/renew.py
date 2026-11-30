@@ -97,7 +97,7 @@ PAGES = {
                 "The point cloud is reduced to voxels, and each voxel center is projected into the camera image. Instance-mask-selected point-cloud voxels, plus virtual voxels added from valid anchor depths, are mapped to a navigable occupancy grid (post-processing). Decay lets cells that are no longer observed fade out. Hysteresis keeps a cell from flipping between free and occupied. Cost inflation keeps planned paths clear of obstacle edges. Navigation reads this grid.",
             ),
         ],
-        "outcome": "On production RT100 vehicles, the instance masks of the deployed model feed the occupancy grid that navigation reads.",
+        "outcome": "Deployed on production RT100 vehicles on Jetson Orin Nano with TensorRT, where its instance masks feed the occupancy grid that navigation reads.",
     },
     "auto-labeling": {
         "title": "Prompt-guided image and video auto-labeling",

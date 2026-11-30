@@ -105,7 +105,7 @@ PAGES = {
                 "Point cloud를 voxel로 줄이고, 각 voxel 중심을 camera image에 투영합니다. Instance mask로 고른 point-cloud voxel과, 유효한 anchor depth에서 더한 virtual voxel을 occupancy grid에 올립니다(후처리). 더 이상 관측되지 않는 cell은 decay로 서서히 지워집니다. Hysteresis는 cell이 free와 occupied 사이에서 뒤집히지 않게 잡아 줍니다. Cost inflation은 계획 경로가 장애물 가장자리에서 떨어지게 합니다. Navigation은 이 grid를 읽습니다.",
             ),
         ],
-        "outcome": "양산 RT100 차량에서는 배포된 모델의 instance mask가 navigation이 읽는 occupancy grid로 이어집니다.",
+        "outcome": "Jetson Orin Nano와 TensorRT로 양산 RT100 차량에 배포되었고, 이 모델의 instance mask가 navigation이 읽는 occupancy grid로 들어갑니다.",
     },
     "auto-labeling": {
         "title": "Prompt 기반 image·video auto-labeling",
