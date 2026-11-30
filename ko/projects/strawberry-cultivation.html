@@ -98,7 +98,7 @@
 <section>
 <h2>모델 구조</h2>
 <p>Policy는 Diffusion Policy입니다. Image encoder가 RGB frame을 feature로 바꿉니다. 그 feature와 robot state가 global conditioning이 됩니다. Denoising network는 noise가 섞인 action sequence에서 출발해 단계를 반복하며 noise를 걷어 내고, 로봇 쪽에 넘길 action sequence를 돌려줍니다.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2040" height="700" alt="딸기 작업용 Diffusion Policy. RGB frame이 image encoder를 거쳐 RGB feature가 됩니다. RGB feature와 robot state가 학습된 denoising network의 global conditioning이 되고, network는 denoising 단계를 반복해 noise 섞인 action sequence를 action sequence로 바꿉니다. Action sequence는 로봇 쪽으로 넘어갑니다."></figure>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="딸기 작업용 Diffusion Policy. RGB frame이 image encoder를 거쳐 RGB feature가 됩니다. RGB feature와 robot state가 학습된 denoising network의 global conditioning이 되고, network는 denoising 단계를 반복해 noise 섞인 action sequence를 action sequence로 바꿉니다. Action sequence는 로봇 쪽으로 넘어갑니다."></figure>
 </section>
 <section>
 <h2>결과</h2>

@@ -69,8 +69,8 @@ PAGES = {
         "video": None,
         "thumb": {
             "src": "/assets/figures/open-vocab-upgrade.png",
-            "w": 2000,
-            "h": 1230,
+            "w": 2042,
+            "h": 1267,
             "alt": "Diagram of the upgraded model, a caption-trained open-vocabulary detector.",
         },
         "problem": "RT100, an autonomous orchard vehicle, needs instance masks for objects outside a fixed label set. Those masks then have to become a navigable map on the vehicle.",
@@ -706,17 +706,17 @@ DIAGRAMS = {
 ARCH = {
     ("language-distilled-segmentation", "Initial release: class-name text prompts"): {
         "src": "/assets/figures/open-vocab-initial.png",
-        "w": 1920,
-        "h": 930,
+        "w": 1961,
+        "h": 936,
         "alt": "Initial release with class-name text prompts: frozen DINOv3 image and SigLIP2 text encoders, with a trained image adapter, PAN-FPN neck, text adapter, and instance and semantic heads.",
         "caption": "Initial-release architecture.",
     },
     ("language-distilled-segmentation", "Upgrade: caption-trained detector"): {
         "src": "/assets/figures/open-vocab-upgrade.png",
-        "w": 2000,
-        "h": 1230,
+        "w": 2042,
+        "h": 1267,
         "alt": "Diagram of the upgrade, a caption-trained open-vocabulary detector. A frozen image encoder feeds a multi-scale projector and a three-layer decoder, whose queries drive mask, box and class heads. Category names pass through a trainable text encoder to select queries and score classes. In a training-only branch, object and image captions pass through a frozen teacher text encoder and are aligned with matched queries and pooled image features.",
-        "caption": "Upgrade. Category names (teal) are used at inference. Object captions (magenta) and image captions (gold) are used only in training.",
+        "caption": "Upgrade. Solid paths run at inference, where category names are the text input. Dashed paths, including object and image captions, are used only in training.",
     },
 }
 
@@ -726,25 +726,25 @@ EXTRA_SECTIONS = {
     "cad-free-assembly": """<section>
 <h2>System diagram</h2>
 <p>The reference RGB-D capture is taken once. At run time, segmentation finds the target ROI in the 2D camera image, and the ROI is converted to grayscale before matching.</p>
-<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2300" height="760" alt="CAD-free assembly system. A reference RGB-D capture is taken once. At run time, segmentation finds the target ROI in the 2D camera image, and the ROI is converted to grayscale. LightGlue matches its keypoints to the reference image, and an epipolar filter with essential-matrix RANSAC removes matches that break the two-view geometry. The reference depth turns the remaining matches into 3D-2D matches, and solvePnP with RANSAC gives the metric pose of the part frame O in the live camera frame. A transform chain with the eye-to-hand calibration and the stored reference tool pose gives the target 6D tool pose for robot motion."></figure>
+<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2361" height="708" alt="CAD-free assembly system. A reference RGB-D capture is taken once. At run time, segmentation finds the target ROI in the 2D camera image, and the ROI is converted to grayscale. LightGlue matches its keypoints to the reference image, and an epipolar filter with essential-matrix RANSAC removes matches that break the two-view geometry. The reference depth turns the remaining matches into 3D-2D matches, and solvePnP with RANSAC gives the metric pose of the part frame O in the live camera frame. A transform chain with the eye-to-hand calibration and the stored reference tool pose gives the target 6D tool pose for robot motion."></figure>
 </section>
 """,
     "bin-picking": """<section>
 <h2>System diagram</h2>
 <p>Each request starts from one RGB-D frame with color, points, and normals. Before PCA, the masked points are downsampled and filtered by normal direction. A reverse check scores each fit in both directions. Kept poses go back as a ROS action result, and the robot side handles motion.</p>
-<figure class="arch"><img src="/assets/figures/bin-picking-system.png" width="1900" height="1090" alt="CAD-based bin picking system. An RGB-D frame goes to an instance segmentation model that segments objects and holes. Hole masks are subtracted from the object masks, and for each object the masked points get an initial pose from PCA. Point-to-point ICP aligns a visible-surface template, built offline from the CAD mesh by hidden-point removal, and a fit check ranks the poses. The kept poses are mapped from the camera frame to the robot base with the eye-to-hand calibration and returned as a ROS action result for robot motion."><figcaption>Only the instance segmentation model is trained. Templates are built offline once per object, one for each pick pose.</figcaption></figure>
+<figure class="arch"><img src="/assets/figures/bin-picking-system.png" width="1902" height="1098" alt="CAD-based bin picking system. An RGB-D frame goes to an instance segmentation model that segments objects and holes. Hole masks are subtracted from the object masks, and for each object the masked points get an initial pose from PCA. Point-to-point ICP aligns a visible-surface template, built offline from the CAD mesh by hidden-point removal, and a fit check ranks the poses. The kept poses are mapped from the camera frame to the robot base with the eye-to-hand calibration and returned as a ROS action result for robot motion."><figcaption>Only the instance segmentation model is trained. Templates are built offline once per object, one for each pick pose.</figcaption></figure>
 </section>
 """,
     "strawberry-cultivation": """<section>
 <h2>Model structure</h2>
 <p>The policy is Diffusion Policy. An image encoder turns the RGB frames into features, which form the global conditioning together with the robot state. Starting from a noisy action sequence, the denoising network removes noise over repeated steps and returns an action sequence for the robot side.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2040" height="700" alt="Diffusion Policy for the strawberry tasks. RGB frames go through an image encoder to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="1927" height="614" alt="Diffusion Policy for the strawberry tasks. RGB frames go through an image encoder to RGB features. RGB features and robot state form the global conditioning of a trained denoising network, which turns a noisy action sequence into an action sequence over repeated denoising steps. The action sequence goes to the robot side."></figure>
 </section>
 """,
     "auto-labeling": """<section>
 <h2>Model structure</h2>
 <p>The pipeline uses an existing prompt-guided video segmentation model. An image encoder and neck turn each frame into features, and a mask decoder turns point or mask prompts into mask logits. For video, a memory path stores each tracked mask and carries it to later frames.</p>
-<figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2040" height="1500" alt="Auto-labeling system. Top: an image encoder and neck feed point- and mask-prompt decoding, and memory attention with a memory bank carries tracked objects between frames. Mask logits go to a CPU service that writes COCO polygons and RLE masks. Bottom: the finished labels are captioned in three stages, an object caption per mask, a relation caption of each mask in the image, and an image caption. Captions are checked, with a second review for unsure cases, and linked to the instance annotations. Object and image captions feed training of the caption-trained upgrade of the open-vocabulary detector. Relation captions are stored with the labels and not used in that training."><figcaption>The GPU service runs the model, and a CPU service turns its mask logits into COCO polygons and RLE masks.</figcaption></figure>
+<figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2062" height="1516" alt="Auto-labeling system. Top: an image encoder and neck feed point- and mask-prompt decoding, and memory attention with a memory bank carries tracked objects between frames. Mask logits go to a CPU service that writes COCO polygons and RLE masks. Bottom: the finished labels are captioned in three stages, an object caption per mask, a relation caption of each mask in the image, and an image caption. Captions are checked, with a second review for unsure cases, and linked to the instance annotations. Object and image captions feed training of the caption-trained upgrade of the open-vocabulary detector. Relation captions are stored with the labels and not used in that training."><figcaption>The GPU service runs the model, and a CPU service turns its mask logits into COCO polygons and RLE masks.</figcaption></figure>
 <p>The model runs as TensorRT engines from an existing open-source export, split into separate graphs. I reimplemented token pruning so that memory attention runs sparse, with the model weights unchanged.</p>
 </section>
 <section>
