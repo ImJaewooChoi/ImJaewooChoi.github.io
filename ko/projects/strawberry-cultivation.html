@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CES 2025 딸기 재배 로봇, Jaewoo Choi</title>
+<meta name="description" content="UMI 시연으로 학습한 딸기 재배 작업 세 가지의 Diffusion Policy입니다. 성공률은 transplanting 93.8%, flower thinning 87.5%, runner handling 84.0%입니다. CES 2025 부스에서도 policy가 로봇에서 실제로 돌아갔습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CES 2025 딸기 재배 로봇, Jaewoo Choi">
+<meta property="og:description" content="UMI 시연으로 학습한 딸기 재배 작업 세 가지의 Diffusion Policy입니다. 성공률은 transplanting 93.8%, flower thinning 87.5%, runner handling 84.0%입니다. CES 2025 부스에서도 policy가 로봇에서 실제로 돌아갔습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/ko/">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="/ko/#work">작업</a>
+<a href="/ko/#record">특허와 수상</a>
+<a href="/ko/#experience">경력</a>
+<a href="/ko/#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="/projects/strawberry-cultivation.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/strawberry-cultivation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, 2024년 5월–현재.</p>
+<h1>CES 2025 딸기 재배 로봇</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">Diffusion Policy 성공률은 transplanting 93.8%, flower thinning 87.5%, runner handling 84.0%입니다. CES 2025 부스에서도 policy가 로봇에서 실제로 돌아갔습니다.</p></div><div class="kv-row"><span class="kv-k role-k quiet">역할</span><p class="kv-v role-v">세 작업 모두 비전 파트, data pipeline, Diffusion Policy 학습을 이끌었습니다.</p></div></div>
+</div>
+</header>
+<figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="/assets/frames/strawberry-booth.jpg" aria-label="CES 2025 부스의 딸기 재배 작업."><source src="/assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>문제</h2>
+<p>딸기 재배 로봇은 모종 이식(transplanting), 꽃 솎기(flower thinning), 런너 정리(runner handling)를 수행합니다. 작업별 policy는 손목에 GoPro를 단 휴대형 그리퍼(UMI)로 기록한 사람 시연에서 학습하며, 로봇 손목에도 같은 시점의 GoPro를 장착합니다.</p>
+</section>
+<section>
+<h2>역할</h2>
+<p>공개 UMI·Diffusion Policy 코드를 바탕으로 원본 GoPro 녹화부터 작업별 policy 학습까지 맡았습니다. 수동 trajectory 검수, 불량 trajectory 자동 필터링, SLAM 파이프라인 정리를 추가했으며, 로봇 측 액션 후처리는 팀원이 담당했습니다.</p>
+</section>
+<section>
+<h2>데이터 수집 및 SLAM 파이프라인</h2>
+<p>손목에 GoPro를 장착한 휴대형 UMI 그리퍼로 작업 공간 매핑, 그리퍼 캘리브레이션, 작업별 사람 시연을 기록했습니다. 처리 전 카메라와 IMU 내부 파라미터를 캘리브레이션했습니다.</p>
+<p>ORB‑SLAM3 monocular‑inertial 모드로 공유 작업 공간 지도를 먼저 생성한 뒤, 시연 영상을 배치 파이프라인에서 병렬 localization해 6‑DoF trajectory를 복원했습니다.</p>
+</section>
+<section>
+<h2>에피소드 필터링 및 데이터셋</h2>
+<p>복원된 3D trajectory를 수동 검수하고 추적 끊김 구간을 분할한 뒤, 불량 trajectory 자동 필터링으로 잔여 이탈 데이터를 제거했습니다. 최종 학습 데이터셋에는 작업별 손목 프레임·그리퍼 폭과 정렬된 6‑DoF trajectory 12,229건이 포함됩니다.</p>
+</section>
+<section>
+<h2>Diffusion Policy 구조 및 학습</h2>
+<p>작업별 Diffusion Policy는 최근 손목 RGB 프레임과 로봇 상태(상대 포즈, 6D 회전 표현, gripper width)를 조건으로 받습니다. 사전학습된 vision encoder를 action denoising network와 함께 end‑to‑end로 학습하고, 반복적 DDIM denoising으로 미래 액션 시퀀스를 생성합니다.</p>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2560" height="1010" alt="딸기 작업용 Diffusion Policy. 손목 RGB 프레임이 end-to-end로 학습되는 사전학습 vision encoder를 거쳐 시각 특징이 되고, 정규화된 로봇 상태 이력과 함께 observation conditioning으로 결합됩니다. Action denoising network가 각 단계의 노이즈를 예측하면 DDIM scheduler가 초기 노이즈를 반복적으로 제거해 6-DoF 포즈와 gripper 액션 시퀀스를 생성하고 로봇 측 후처리 및 제어로 넘깁니다."></figure>
+<p>모종 이식, 꽃 솎기, 런너 정리는 각 작업 데이터셋으로 개별 학습해 현장 시연에 적용했습니다.</p>
+</section>
+<section>
+<h2>로봇 실차 적용</h2>
+<p>세 작업 모두 전동 그리퍼와 손목 카메라를 장착한 6축 협동로봇 팔에서 CES 2025 현장에 실시간 적용했습니다. 제어 주기마다 최신 손목 프레임과 로봇 상태에서 미래 액션 시퀀스를 예측해 팀원이 담당한 로봇 측 후처리 및 모션 제어기로 전달합니다.</p>
+</section>
+<nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/auto-labeling.html"><span class="dir quiet">이전</span>Auto‑Labeling · 데이터 수집</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/cad-free-assembly.html"><span class="dir quiet">다음</span>CAD‑Free Assembly</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

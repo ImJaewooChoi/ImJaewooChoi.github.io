@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT-100 Autonomous Transport &amp; Weeding Robot, Jaewoo Choi</title>
+<meta name="description" content="The open-vocabulary perception model in the RT-100 autonomous-driving vision stack, from its initial release to a caption-trained upgrade, its closed-vocabulary fine-tuning for deployment, and the occupancy grid built from its instance masks. Deployed on all 300 production RT-100 robots with TensorRT on embedded edge GPUs.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="RT-100 Autonomous Transport &amp; Weeding Robot, Jaewoo Choi">
+<meta property="og:description" content="The open-vocabulary perception model in the RT-100 autonomous-driving vision stack, from its initial release to a caption-trained upgrade, its closed-vocabulary fine-tuning for deployment, and the occupancy grid built from its instance masks. Deployed on all 300 production RT-100 robots with TensorRT on embedded edge GPUs.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="/#work">Work</a>
+<a href="/#record">Patent and awards</a>
+<a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="/projects/language-distilled-segmentation.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/language-distilled-segmentation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present.</p>
+<h1>RT‑100 Autonomous Transport &amp; Weeding Robot</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">Deployed on all 300 production RT‑100 robots, transport and weeding types. The caption‑trained open‑vocabulary model reaches LVIS Mask AP 38.5.</p></div><div class="kv-row"><span class="kv-k role-k quiet">Role</span><p class="kv-v role-v">Developed the open‑vocabulary perception models, fine‑tuned them as closed‑vocabulary models for RT‑100 deployment, and implemented occupancy‑grid mapping.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="/assets/frames/rt100-field.jpg" aria-label="RT-100 weeding and transport robots driving in a field. Footage from the Daedong TV YouTube channel."><source src="/assets/video/rt100.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>RT‑100 is an autonomous transport and weeding robot for orchards. During development, perception needed open‑vocabulary instance masks for objects outside a fixed label set; for production deployment, each model was converted to a closed‑vocabulary detector and its masks mapped into a navigable occupancy grid.</p>
+</section>
+<section>
+<h2>Role</h2>
+<p>Built three generations of obstacle detectors in turn: an initial 4‑channel RGB‑D CNN, a class‑name open‑vocabulary VLM, and a caption‑trained transformer upgrade. Both open‑vocabulary models were trained on labels from my auto‑labeling pipeline.</p>
+</section>
+<section>
+<h2>Method</h2>
+<h3>Initial release: class‑name text prompts</h3>
+<p>With frozen vision and text encoders, I pre‑trained lightweight vision and text adapters, a multi‑scale feature neck, and jointly trained dual instance and semantic heads across multiple datasets. The instance head predicts boxes and instance masks via region‑text alignment, while the semantic head classifies pixels against class‑name text embeddings. I added text‑prompt inference and closed‑vocabulary conversion for orchard deployment.</p>
+<figure class="arch"><img src="/assets/figures/open-vocab-initial.png" width="2560" height="1130" alt="Initial release with class-name text prompts: frozen vision and text encoders, with trained vision and text adapters, a multi-scale feature neck, and instance and semantic heads."><figcaption>Initial‑release architecture.</figcaption></figure>
+<h3>Why the upgrade</h3>
+<p>The initial release learned only from short class names with a frozen text encoder. The upgrade trains its own compact text encoder on richer object and image captions while keeping a mask head so downstream occupancy mapping receives instance masks.</p>
+<h3>Upgrade: caption‑trained detector</h3>
+<p>The upgrade is a query‑based transformer detector pairing a frozen vision backbone with a multi‑scale projector and a transformer decoder. At inference, the trained compact text encoder embeds any list of category names, and those embeddings select the decoder queries and score each class. The mask head reads high‑resolution features together with the decoder queries and returns masks at the original image resolution.</p>
+<figure class="arch"><img src="/assets/figures/open-vocab-upgrade.png" width="2640" height="1520" alt="Diagram of the upgrade, a caption-trained open-vocabulary detector. A frozen vision backbone feeds a multi-scale projector and a transformer decoder, whose queries drive mask, box and class heads. Category names pass through a trainable compact text encoder to select queries and score classes. In a training-only branch, object and image captions pass through a frozen teacher text encoder and are aligned with matched queries and pooled image features."><figcaption>Upgrade. Solid paths run at inference, where category names are the text input. Dashed paths, including object and image captions, are used only in training.</figcaption></figure>
+<h3>Training the upgrade</h3>
+<p>Training uses category names, object captions, and image captions. A frozen language teacher, with caption embeddings precomputed offline, aligns caption representations with matched queries and pooled image features alongside mask supervision. Because the caption branch runs only during training, it adds no inference cost.</p>
+<h3>Closed‑vocabulary fine‑tuning for deployment</h3>
+<p>Before deployment, the text encoder was removed from both pretrained open‑vocabulary models, and each was fine‑tuned on orchard data as a closed‑vocabulary model for domain adaptation. All three generations were converted with TensorRT and deployed on the transport and weeding robots in turn.</p>
+<h3>Mapping masks into the occupancy grid</h3>
+<p>An RGB‑D point cloud is reduced to voxels, and each voxel center is projected into the camera image. Instance‑mask‑selected voxels are mapped into a navigable 3D occupancy grid with temporal filtering and obstacle‑margin inflation for path planning.</p>
+</section>
+<section>
+<h2>Result</h2>
+<p>Deployed on embedded edge GPUs with TensorRT across production RT‑100 robots, feeding instance‑mask occupancy grids directly to navigation.</p>
+</section>
+<nav class="pager" aria-label="Adjacent projects"><a href="/projects/smart-farm-rail.html"><span class="dir quiet">Previous</span>Smart Farm Monitoring Robot</a><a href="/#work">All work</a><a href="/projects/auto-labeling.html"><span class="dir quiet">Next</span>Auto‑Labeling &amp; Data Collection</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

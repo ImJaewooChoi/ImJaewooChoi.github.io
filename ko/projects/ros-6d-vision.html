@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye-to-Hand Calibration 자동화, Jaewoo Choi</title>
+<meta name="description" content="로봇 밖에 고정한 Zivid camera용으로 배포한 eye-to-hand calibration 자동화입니다. ArUco board 촬영, residual error를 보고하는 camera-to-robot 계산, validation node로 구성됩니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Eye-to-Hand Calibration 자동화, Jaewoo Choi">
+<meta property="og:description" content="로봇 밖에 고정한 Zivid camera용으로 배포한 eye-to-hand calibration 자동화입니다. ArUco board 촬영, residual error를 보고하는 camera-to-robot 계산, validation node로 구성됩니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/ko/">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="/ko/#work">작업</a>
+<a href="/ko/#record">특허와 수상</a>
+<a href="/ko/#experience">경력</a>
+<a href="/ko/#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="/projects/ros-6d-vision.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/ros-6d-vision.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 4월.</p>
+<h1>Eye‑to‑Hand Calibration 자동화</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">현장에 단일 실행 파일로 배포되어 쓰이고 있습니다. ROS trigger마다 camera‑to‑robot calibration을 갱신하고 residual error를 보고합니다.</p></div><div class="kv-row"><span class="kv-k role-k quiet">역할</span><p class="kv-v role-v">Eye‑to‑hand calibration 자동화와 validation node를 구현했습니다.</p></div></div>
+</div>
+</header>
+
+<section>
+<h2>문제</h2>
+<p>로봇 밖에 고정된 카메라(eye‑to‑hand)는 자체 좌표계 기준으로 포즈를 측정합니다. 로봇은 base frame 기준 포즈가 필요하므로 카메라-로봇 변환 행렬을 캘리브레이션하고 검증해야 합니다.</p>
+</section>
+<section>
+<h2>방법</h2>
+<ol>
+<li>ROS trigger가 들어올 때마다 Zivid로 ArUco board를 촬영하고, 로봇 tool pose를 읽어 point cloud와 함께 마커 포즈를 추정합니다.</li>
+<li>새 포즈 쌍이 추가될 때마다 외부 고정 카메라와 end‑effector 장착 ArUco board 간의 hand‑eye calibration을 batch solver와 OpenCV Park method로 풀어 camera‑to‑robot 변환 행렬을 갱신하고, 촬영마다 residual error의 평균과 표준편차를 publish합니다.</li>
+<li>촬영 이미지와 포즈 쌍을 저장해 중단된 세션을 이어서 진행할 수 있으며, 종료 요청 시 최종 calibration 행렬을 파일로 기록합니다.</li>
+<li>별도 validation node가 저장된 행렬을 불러와 각 마커의 robot base frame 기준 위치와 자세를 검증합니다.</li>
+</ol>
+</section>
+<nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/bin-picking.html"><span class="dir quiet">이전</span>CAD‑Based Bin Picking</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/license-plate.html"><span class="dir quiet">다음</span>차량 번호판 인식</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

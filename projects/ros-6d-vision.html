@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye-to-Hand Calibration Automation, Jaewoo Choi</title>
+<meta name="description" content="Deployed eye-to-hand calibration automation for a Zivid camera fixed outside the robot: ArUco board capture, a camera-to-robot solve with residual error, and a validation node.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Eye-to-Hand Calibration Automation, Jaewoo Choi">
+<meta property="og:description" content="Deployed eye-to-hand calibration automation for a Zivid camera fixed outside the robot: ArUco board capture, a camera-to-robot solve with residual error, and a validation node.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="/#work">Work</a>
+<a href="/#record">Patent and awards</a>
+<a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="/projects/ros-6d-vision.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/ros-6d-vision.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, Jan. 2023–Apr. 2024.</p>
+<h1>Eye‑to‑Hand Calibration Automation</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">Deployed on site as a single executable and in use. Each ROS trigger updates the camera‑to‑robot calibration and reports its residual error.</p></div><div class="kv-row"><span class="kv-k role-k quiet">Role</span><p class="kv-v role-v">Built the eye‑to‑hand calibration automation and its validation node.</p></div></div>
+</div>
+</header>
+
+<section>
+<h2>Problem</h2>
+<p>A camera fixed outside the robot (eye‑to‑hand) measures poses in its own frame. The robot needs them in its base frame, so the camera‑to‑robot transform has to be calibrated and then checked.</p>
+</section>
+<section>
+<h2>Method</h2>
+<ol>
+<li>Each ROS trigger captures a Zivid frame of an ArUco board, reads the robot tool pose, and estimates the marker poses with help from the point cloud.</li>
+<li>Every new pose pair updates the hand‑eye calibration between the externally fixed camera and the end‑effector‑mounted ArUco board using a batch solver and the OpenCV Park method to estimate the camera‑to‑robot transform. The mean and standard deviation of the residual error are published after each capture.</li>
+<li>Captures and pose pairs are saved, so an interrupted session can resume. On a stop request, the final calibration matrix is written.</li>
+<li>The saved matrix is loaded by a separate validation node, which reports each marker&#x27;s position and orientation in the robot base frame.</li>
+</ol>
+</section>
+<nav class="pager" aria-label="Adjacent projects"><a href="/projects/bin-picking.html"><span class="dir quiet">Previous</span>CAD‑Based Bin Picking</a><a href="/#work">All work</a><a href="/projects/license-plate.html"><span class="dir quiet">Next</span>License Plate Recognition</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

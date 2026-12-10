@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Farm Monitoring Robot, Jaewoo Choi</title>
+<meta name="description" content="Rail perception for Daedong AILab&#x27;s Smart Farm monitoring robot: amodal rail segmentation that keeps the rail shape under fallen leaves, and a real-time rail pose from the LiDAR point cloud for docking. The amodal rail segmentation model reaches IoU 0.92.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Smart Farm Monitoring Robot, Jaewoo Choi">
+<meta property="og:description" content="Rail perception for Daedong AILab&#x27;s Smart Farm monitoring robot: amodal rail segmentation that keeps the rail shape under fallen leaves, and a real-time rail pose from the LiDAR point cloud for docking. The amodal rail segmentation model reaches IoU 0.92.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="/#work">Work</a>
+<a href="/#record">Patent and awards</a>
+<a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="/projects/smart-farm-rail.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/smart-farm-rail.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present.</p>
+<h1>Smart Farm Monitoring Robot</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The amodal rail segmentation model reaches IoU 0.92. The rail pose computed from the LiDAR point cloud goes to the team&#x27;s entry controller in real time.</p></div><div class="kv-row"><span class="kv-k role-k quiet">Role</span><p class="kv-v role-v">Designed the amodal rail segmentation model and the real‑time LiDAR rail‑pose estimator for docking. Entry and drive control were handled by teammates.</p></div></div>
+</div>
+</header>
+<figure class="film square"><video width="1080" height="960" muted playsinline controls preload="metadata" poster="/assets/frames/smart-farm-rail-docking.jpg" aria-label="Smart Farm monitoring robot aligning with the floor pipes and entering a greenhouse crop row (left) alongside synchronized 3D LiDAR point-cloud visualization (right)."><source src="/assets/video/smart-farm-rail.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>Daedong AILab&#x27;s Smart Farm monitoring robot photographs crops in a greenhouse. It drives the concrete corridor on mecanum wheels, then climbs onto a pair of floor pipes at the entrance of a crop row and rides them into the row. At the corridor end, the two pipes join in a U‑shaped bend. To enter, the robot needs the rail&#x27;s position and heading on the floor at the moment it rolls in. The map holds only a rough rail location, and real rails can sit shifted sideways.</p>
+</section>
+<section>
+<h2>1. Rail recognition under fallen leaves</h2>
+<h3>Problem and cause</h3>
+<p>Fallen leaves lie on the floor pipes and cover parts of the rail, including the U‑shaped bend at the row entrance. A mask learned from visible rail pixels breaks under every leaf into disconnected pieces and loses the centerline through them.</p>
+<h3>Solution</h3>
+<p>I designed a lightweight encoder‑decoder amodal rail segmentation model that predicts the whole rail, including parts under leaves, reaching IoU 0.92. It predicts the visible rail mask first and feeds it back to predict the full amodal mask and centerline.</p>
+<figure class="arch"><img src="/assets/figures/smart-farm-rail-amodal.png" width="1036" height="608" loading="lazy" alt="A U-shaped rail bend with leaves on it. Top left: the input frame. Top right: the leaves in yellow over the hidden part of the rail in cyan. Bottom left: the ground-truth full rail in green. Bottom right: the model's amodal prediction in red, continuous through the leaves."><figcaption>A U‑shaped bend with leaves on it. Top: input frame, and leaves (yellow) over the hidden rail (cyan). Bottom: ground‑truth full rail (green), and the amodal prediction (red).</figcaption></figure>
+</section>
+<section>
+<h2>2. Rail pose for docking</h2>
+<h3>Problem and cause</h3>
+<p>Entry control needs the rail's live position, heading, and gauge relative to the robot because the map holds only a rough location and physical rails shift sideways. At close range, the floor in front of the robot enters the LiDAR blind zone, so the U‑bend can drop out of a single scan right before entry.</p>
+<h3>Solution</h3>
+<p>I accumulated approach LiDAR scans in the odometry frame, merged and thinned them on a voxel grid, and estimated the U‑bend apex, centerline position, heading, and gauge from the floor pipe points. Multi‑frame consistency locks the rail, and entrance‑post tags confirm the target row.</p>
+<p>From the estimated rail pose, along‑rail distance from the U‑bend apex, lateral offset, and heading error are computed and passed in real time to the team's entry controller.</p>
+<figure class="arch"><img src="/assets/figures/smart-farm-rail-pose.jpg" width="1280" height="800" loading="lazy" alt="Front camera view of a crop-row entrance with the rail estimate drawn over it: a red dot at the apex of the U-shaped bend, a blue line along the bend and the two legs, a green dotted U drawn with the measured gauge, yellow search bands over the two pipes, and green boxes around tags on the two entrance posts."><figcaption>Rail estimate over a front camera frame. Red dot: U‑bend apex. Blue: estimated bend and heading. Green dots: the U drawn with the measured gauge. Yellow: search bands for the two pipe lines. Green boxes: tags on the entrance posts.</figcaption></figure>
+</section>
+<section>
+<h2>3. Interface with entry control</h2>
+<p>Corridor navigation brings the robot in front of the target row. Once my estimator locks the rail and confirms the entrance‑post tags, the team's entry controller uses the live rail pose to roll the robot onto the pipes, verify alignment tolerance at entry, ride the crop row, and exit back to the corridor.</p>
+</section>
+<nav class="pager" aria-label="Adjacent projects"><span></span><a href="/#work">All work</a><a href="/projects/language-distilled-segmentation.html"><span class="dir quiet">Next</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

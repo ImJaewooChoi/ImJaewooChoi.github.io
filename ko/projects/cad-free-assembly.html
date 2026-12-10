@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-Free Assembly, Jaewoo Choi</title>
+<meta name="description" content="부품 CAD model 없이 2D camera로 robot assembly용 6D tool pose를 추정합니다. 사내 시험 1,000회에서 task success 93%를 기록했고, 한국 특허 10-2694987의 기반이 됐습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CAD-Free Assembly, Jaewoo Choi">
+<meta property="og:description" content="부품 CAD model 없이 2D camera로 robot assembly용 6D tool pose를 추정합니다. 사내 시험 1,000회에서 task success 93%를 기록했고, 한국 특허 10-2694987의 기반이 됐습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/ko/">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="/ko/#work">작업</a>
+<a href="/ko/#record">특허와 수상</a>
+<a href="/ko/#experience">경력</a>
+<a href="/ko/#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="/projects/cad-free-assembly.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/cad-free-assembly.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 4월.</p>
+<h1>CAD‑Free Assembly</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">사내 시험 1,000회에서 task success 93%를 기록했습니다.</p></div><div class="kv-row"><span class="kv-k role-k quiet">역할</span><p class="kv-v role-v">2D camera image에서 목표 6D tool pose를 구하는 pose pipeline을 만들었습니다.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="/assets/frames/cad-room.jpg" aria-label="Gripper를 단 robot arm이 fixture 위에서 부품을 조립하고, 스탠드에 고정한 camera가 이를 봅니다."><source src="/assets/video/cad-free-assembly.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>문제</h2>
+<p>CAD model이 없는 부품을 로봇이 조립해야 합니다. 실행 중에는 2D camera만 쓸 수 있으므로, 그 이미지에서 목표 6D tool pose를 구해야 합니다.</p>
+</section>
+<section>
+<h2>역할</h2>
+<p>이미지 매칭부터 목표 툴 프레임 변환까지 6D pose 파이프라인 전체를 구축했습니다. 이 작업은 한국 등록 특허 10‑2694987의 기반이며 발명자 2인 중 제1발명자입니다.</p>
+</section>
+<section>
+<h2>방법</h2>
+<ol>
+<li>Segmentation으로 실시간 2D image에서 대상 영역을 찾고, 이 영역을 grayscale로 바꿉니다. LightGlue가 이 영역의 keypoint를 미리 저장한 reference RGB‑D capture의 image keypoint와 matching합니다.</li>
+<li>Essential‑matrix RANSAC을 쓰는 epipolar filter가 two‑view geometry에 맞지 않는 match를 지웁니다. 남은 match는 reference capture에서 depth를 가져오고, 유효한 depth가 없는 match는 버립니다.</li>
+<li>solvePnP와 RANSAC이 3D‑2D match에서 현재 camera frame 기준 부품의 metric 6D pose를 구합니다. 이 pose를 eye‑to‑hand calibration, 저장된 reference tool pose와 이어 목표 6D tool pose를 얻습니다.</li>
+</ol>
+</section>
+<section>
+<h2>시스템 구성도</h2>
+<p>Reference RGB‑D capture는 한 번만 찍습니다. 실행 중에는 segmentation으로 2D camera image에서 대상 영역을 찾고, grayscale로 바꾼 뒤 matching합니다.</p>
+<figure class="arch"><img src="/assets/figures/cad-free-system.png" width="2600" height="1040" alt="CAD-free assembly 시스템. Reference RGB-D capture는 한 번만 찍습니다. 실행 중에는 segmentation으로 2D camera image에서 대상 영역을 찾고 grayscale로 바꿉니다. LightGlue가 그 keypoint를 reference image와 matching하고, essential-matrix RANSAC을 쓰는 epipolar filter가 two-view geometry에 맞지 않는 match를 지웁니다. Reference depth가 남은 match를 3D-2D match로 바꾸고, solvePnP와 RANSAC이 현재 camera frame 기준 부품의 metric 6D pose를 구합니다. Eye-to-hand calibration과 저장된 reference tool pose로 이어지는 transform chain이 robot motion에 쓸 목표 6D tool pose를 줍니다."></figure>
+</section>
+<nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/strawberry-cultivation.html"><span class="dir quiet">이전</span>CES 2025 딸기 재배 로봇</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/bin-picking.html"><span class="dir quiet">다음</span>CAD‑Based Bin Picking</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

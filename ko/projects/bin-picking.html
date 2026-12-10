@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-Based Bin Picking, Jaewoo Choi</title>
+<meta name="description" content="CAD geometry를 아는 부품을 위한 RGB-D bin picking입니다. 부품 다섯 종, 사내 고정 환경 시험 1,000회에서 task success 89%를 기록했습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CAD-Based Bin Picking, Jaewoo Choi">
+<meta property="og:description" content="CAD geometry를 아는 부품을 위한 RGB-D bin picking입니다. 부품 다섯 종, 사내 고정 환경 시험 1,000회에서 task success 89%를 기록했습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/ko/">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="/ko/#work">작업</a>
+<a href="/ko/#record">특허와 수상</a>
+<a href="/ko/#experience">경력</a>
+<a href="/ko/#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="/projects/bin-picking.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/bin-picking.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 4월.</p>
+<h1>CAD‑Based Bin Picking</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">부품 다섯 종을 빈 용기로 옮기는 사내 고정 환경 시험 1,000회에서 task success 89%를 기록했습니다.</p></div><div class="kv-row"><span class="kv-k role-k quiet">역할</span><p class="kv-v role-v">Instance segmentation 모델을 학습하고 CAD template 정렬 단계를 구현했습니다.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="/assets/frames/bin-arm.jpg" aria-label="CAD-based bin picking 중인 cobot arm."><source src="/assets/video/bin-picking.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>문제</h2>
+<p>로봇이 CAD geometry를 아는 부품을 bin에서 집어 올리려면 RGB‑D 이미지에서 각 부품의 pick pose를 추정해야 합니다.</p>
+</section>
+<section>
+<h2>방법</h2>
+<ol>
+<li>Instance segmentation 모델에 가려지지 않은 객체 클래스와 hole 클래스를 따로 두고, 객체 마스크에서 hole 마스크를 뺀 영역으로 point cloud를 분할합니다.</li>
+<li>CAD 모델의 pick pose마다 hidden‑point removal로 visible‑surface template을 해당 툴 프레임 기준으로 미리 생성해 두고, PCA 초기 정렬과 point‑to‑point ICP로 분할된 포인트에 정합합니다.</li>
+<li>Registration fitness가 낮거나 inlier RMSE가 높은 후보는 제외합니다. 객체별 최고 점수 pick pose를 선정해 전체 순위를 매긴 뒤 eye‑to‑hand calibration으로 robot base frame으로 변환합니다.</li>
+</ol>
+</section>
+<section>
+<h2>시스템 구성도</h2>
+<p>요청마다 color, point, normal이 담긴 RGB‑D frame 하나에서 시작합니다. Mask 안의 point는 downsampling하고 normal 방향으로 거른 뒤 PCA에 넣습니다. Reverse check가 각 fit을 양방향으로 평가합니다. 남긴 pose는 ROS action result로 돌아가고, robot motion은 로봇 쪽에서 처리합니다.</p>
+<figure class="arch"><img src="/assets/figures/bin-picking-system.png" width="2640" height="1320" alt="CAD-based bin picking 시스템. RGB-D frame이 instance segmentation model로 들어가 object와 hole을 segment합니다. Hole mask를 object mask에서 뺀 뒤 object마다 mask 안의 point로 PCA 초기 pose를 구합니다. CAD mesh에서 hidden-point removal로 미리 만든 visible-surface template을 point-to-point ICP로 정렬하고, fit check로 pose 순위를 매깁니다. 남긴 pose는 eye-to-hand calibration으로 camera frame에서 robot base로 옮겨, robot motion에 쓸 ROS action result로 돌려줍니다."><figcaption>학습하는 것은 instance segmentation model 하나뿐입니다. Template은 object마다 offline으로 만들며, pick pose당 하나씩입니다.</figcaption></figure>
+</section>
+<nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/cad-free-assembly.html"><span class="dir quiet">이전</span>CAD‑Free Assembly</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/ros-6d-vision.html"><span class="dir quiet">다음</span>Eye‑to‑Hand Calibration 자동화</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

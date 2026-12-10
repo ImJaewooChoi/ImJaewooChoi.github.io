@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT-100 자율주행 운반·제초 로봇, Jaewoo Choi</title>
+<meta name="description" content="RT-100 자율주행 vision stack의 open-vocabulary perception model입니다. 첫 배포부터 caption 학습 업그레이드, 배포용 closed-vocabulary fine-tuning, instance mask로 만든 occupancy grid까지 다룹니다. 양산 RT-100 로봇 300대 전부에 임베디드 엣지 GPU와 TensorRT로 배포했습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="RT-100 자율주행 운반·제초 로봇, Jaewoo Choi">
+<meta property="og:description" content="RT-100 자율주행 vision stack의 open-vocabulary perception model입니다. 첫 배포부터 caption 학습 업그레이드, 배포용 closed-vocabulary fine-tuning, instance mask로 만든 occupancy grid까지 다룹니다. 양산 RT-100 로봇 300대 전부에 임베디드 엣지 GPU와 TensorRT로 배포했습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/ko/">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="/ko/#work">작업</a>
+<a href="/ko/#record">특허와 수상</a>
+<a href="/ko/#experience">경력</a>
+<a href="/ko/#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="/projects/language-distilled-segmentation.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/language-distilled-segmentation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, 2024년 5월–현재.</p>
+<h1>RT‑100 자율주행 운반·제초 로봇</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">양산 RT‑100 로봇 300대 전부(운반형·제초형)에 배포했습니다. Caption으로 학습한 open‑vocabulary 모델은 LVIS Mask AP 38.5를 기록했습니다.</p></div><div class="kv-row"><span class="kv-k role-k quiet">역할</span><p class="kv-v role-v">Open‑vocabulary 인식 모델을 개발하고 배포용 closed‑vocabulary 모델로 Fine‑Tuning해 RT‑100에 올렸으며, occupancy grid mapping을 구현했습니다.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="/assets/frames/rt100-field.jpg" aria-label="들판을 주행하는 RT-100 제초형·운반형 로봇. 영상 출처는 Daedong TV YouTube 채널입니다."><source src="/assets/video/rt100.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>문제</h2>
+<p>과수원용 자율주행 운반·제초 로봇 RT‑100은 개발 단계에서 고정된 클래스 목록 밖의 객체까지 instance mask로 잡는 open‑vocabulary 인식을 목표로 했습니다. 양산 배포 시에는 모델을 closed‑vocabulary로 전환하고, 예측한 마스크를 주행 가능한 occupancy grid로 변환합니다.</p>
+</section>
+<section>
+<h2>역할</h2>
+<p>초기 4‑channel RGB‑D CNN, 클래스명 기반 open‑vocabulary VLM, caption 학습 transformer 업그레이드까지 세 세대의 장애물 탐지 모델을 차례로 개발했습니다. 두 open‑vocabulary 모델 모두 제 auto‑labeling 파이프라인이 생성한 라벨로 학습했습니다.</p>
+</section>
+<section>
+<h2>방법</h2>
+<h3>첫 배포: class‑name text prompt</h3>
+<p>고정된 vision·text encoder 위에 경량 vision·text adapter, multi‑scale feature neck, instance·semantic dual head를 여러 데이터셋으로 사전학습했습니다. 두 head를 함께 학습해 instance head는 region‑text alignment로 박스와 instance mask를, semantic head는 픽셀별 클래스명 text embedding 비교로 분할 마스크를 출력합니다. 과수원 배포를 위해 text‑prompt 추론과 closed‑vocabulary 변환을 구현했습니다.</p>
+<figure class="arch"><img src="/assets/figures/open-vocab-initial.png" width="2560" height="1130" alt="첫 배포 모델(class-name text prompt): 고정된 vision·text encoder, 학습하는 vision·text adapter, multi-scale feature neck, instance head와 semantic head."><figcaption>첫 배포 모델의 구조.</figcaption></figure>
+<h3>업그레이드가 필요했던 이유</h3>
+<p>첫 배포 모델은 고정된 text encoder로 짧은 클래스명만 학습한다는 제약이 있었습니다. 업그레이드 모델은 보다 풍부한 object·image caption으로 자체 compact text encoder를 학습하며, 하위 occupancy mapping을 위해 mask head를 유지했습니다.</p>
+<h3>업그레이드: caption으로 학습한 detector</h3>
+<p>업그레이드 모델은 고정된 vision backbone 뒤에 multi‑scale projector와 transformer decoder를 결합한 query‑based transformer detector입니다. 추론 시 학습된 compact text encoder가 임의의 카테고리 목록을 임베딩해 decoder query를 선택하고 클래스 점수를 매기며, mask head는 고해상도 feature와 decoder query로 원본 해상도 마스크를 복원합니다.</p>
+<figure class="arch"><img src="/assets/figures/open-vocab-upgrade.png" width="2640" height="1520" alt="업그레이드한 모델(caption으로 학습한 open-vocabulary detector)의 구조도. 고정된 vision backbone 뒤에 multi-scale projector와 transformer decoder가 붙고, decoder query가 mask head, box head, class head로 이어집니다. Category name은 학습 가능한 compact text encoder를 거쳐 query를 고르고 class 점수를 매깁니다. 학습 때만 쓰는 branch에서는 object caption과 image caption이 고정된 teacher text encoder를 거쳐 matched query, pooled image feature와 정렬됩니다."><figcaption>업그레이드한 모델. 실선 경로는 inference에 쓰이며, 이때 text 입력은 category name입니다. Object caption과 image caption을 포함한 파선 경로는 학습 때만 쓰입니다.</figcaption></figure>
+<h3>업그레이드 학습</h3>
+<p>카테고리명, object caption, image caption을 함께 학습에 사용합니다. 오프라인으로 caption 임베딩을 미리 계산해 둔 고정 language teacher가 마스크 학습과 함께 caption 표현을 매칭된 query 및 pooled image feature와 정렬합니다. Caption 분기는 학습 시에만 동작하므로 추론 비용이 늘지 않습니다.</p>
+<h3>배포용 closed‑vocabulary fine‑tuning</h3>
+<p>배포 전에는 사전학습한 두 open‑vocabulary 모델에서 text encoder를 제거하고 과수원 데이터로 closed‑vocabulary Fine‑Tuning을 수행해 도메인에 맞췄습니다. 초기 CNN을 포함한 세 세대 모델을 TensorRT로 변환해 운반형·제초형 로봇에 순차 탑재했습니다.</p>
+<h3>Mask를 occupancy grid로</h3>
+<p>RGB‑D point cloud를 voxel로 줄여 각 voxel 중심을 카메라 이미지에 투영합니다. Instance mask로 선택한 voxel을 주행 가능한 3D occupancy grid에 반영하고, 시간적 필터링과 장애물 경계 여유 확보를 거쳐 경로 계획에 전달합니다.</p>
+</section>
+<section>
+<h2>결과</h2>
+<p>양산 RT‑100 차량의 임베디드 엣지 GPU에 TensorRT로 배포되어, instance mask 기반 occupancy grid를 주행 스택에 실시간 제공합니다.</p>
+</section>
+<nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/smart-farm-rail.html"><span class="dir quiet">이전</span>Smart Farm 예찰 로봇</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/auto-labeling.html"><span class="dir quiet">다음</span>Auto‑Labeling · 데이터 수집</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

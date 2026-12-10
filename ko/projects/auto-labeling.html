@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-Labeling · 데이터 수집, Jaewoo Choi</title>
+<meta name="description" content="Daedong AILab에 배포한 image·video용 prompt 기반 auto-labeling 파이프라인과 경량 증류 모델입니다. 외주·크라우드소싱 대비 이미지당 라벨링 단가를 96.6% 절감했습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Auto-Labeling · 데이터 수집, Jaewoo Choi">
+<meta property="og:description" content="Daedong AILab에 배포한 image·video용 prompt 기반 auto-labeling 파이프라인과 경량 증류 모델입니다. 외주·크라우드소싱 대비 이미지당 라벨링 단가를 96.6% 절감했습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/ko/">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="/ko/#work">작업</a>
+<a href="/ko/#record">특허와 수상</a>
+<a href="/ko/#experience">경력</a>
+<a href="/ko/#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="/projects/auto-labeling.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/auto-labeling.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, 2024년 5월–현재.</p>
+<h1>Auto‑Labeling · 데이터 수집</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">외주·크라우드소싱 대비 이미지당 라벨링 단가를 96.6% 절감했고, 비디오 경로의 GPU 메모리를 11.9 GB에서 2.6 GB로 줄였습니다.</p></div><div class="kv-row"><span class="kv-k role-k quiet">역할</span><p class="kv-v role-v">프로젝트를 리드하며 13.94M 경량 모델(50.81 FPS)을 증류 개발하고, prompting·TensorRT FP16 추론·후처리 파이프라인을 구축했습니다. Serving과 배포는 Backend 팀이 맡았습니다.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="678" muted playsinline controls preload="metadata" poster="/assets/frames/auto-labeling-canvas.jpg" aria-label="Labeling 도구에 띄운 과수원 video. Mask가 다음 frame으로 이어집니다."><source src="/assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>문제</h2>
+<p>이 파이프라인 도입 전에는 과수원 세그멘테이션 데이터와 영역 기반 vision‑language 데이터를 수작업으로 라벨링해 대규모 데이터 반복 구축에 많은 비용과 시간이 들었습니다.</p>
+</section>
+<section>
+<h2>역할</h2>
+<p>추론 파이프라인과 경량 증류 모델 개발 외에도 라벨 택소노미 정의, 어노테이션 가이드 작성, 과수원 섭외·데이터 확보, 세 단계 캡셔닝 파이프라인 구축을 맡았습니다.</p>
+</section>
+<section>
+<h2>방법</h2>
+<ol>
+<li>클릭 프롬프트로 정지 이미지 마스크를 정교화하고 비디오 프레임 간 동일 track ID로 전파하며, 후처리를 거쳐 COCO polygon과 RLE mask로 저장합니다.</li>
+<li>Vision foundation teacher의 feature를 이미지→비디오 두 단계로 증류하고, reference frame 마스크의 공간 정보를 압축·저장해 memory attention으로 전파하는 경량 student 모델을 개발했습니다.</li>
+<li>TensorRT FP16 변환, 이미지·비디오 공유 encoder, CPU‑GPU 전송과 메모리 offload 최적화로 비디오 추론 병목과 메모리를 개선했습니다.</li>
+</ol>
+</section>
+<section>
+<h2>Auto‑labeling 파이프라인</h2>
+<p>정지 이미지 대화형 라벨링과 비디오 마스크 전파를 모두 지원합니다. 공유 vision encoder와 feature neck이 프레임당 한 번 특징을 추출하고, 정지 이미지에서는 video memory 추적 없이 프롬프트 기반 디코딩으로 클릭 입력을 마스크로 정교화합니다. 비디오에서는 기준 프레임 마스크를 동일한 track ID로 이후 프레임에 전파하며, 후속 프레임의 수정 사항을 새로운 conditioning 프레임으로 반영합니다.</p>
+<figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2600" height="1540" alt="Auto-labeling 시스템. 위쪽에서는 vision encoder와 feature neck이 프롬프트 기반 mask decoding으로 이어지고, memory bank를 쓰는 memory attention이 프레임 간 추적 대상을 전파한 뒤 후처리를 거쳐 COCO polygon과 RLE mask로 내보냅니다. 아래쪽에서는 완성된 라벨에 세 단계 캡션(object, relation, image caption)을 생성하고 불확실한 케이스는 두 번째 검토를 거쳐 어노테이션에 연결해 open-vocabulary 모델 업그레이드 학습에 활용합니다."><figcaption>프롬프트 기반 세그멘테이션과 비디오 추적이 후처리를 거쳐 COCO polygon과 RLE mask를 생성하며, 이후 세 단계 캡셔닝으로 이어집니다.</figcaption></figure>
+<p>후처리 단계에서 객체·영역 간 겹침을 해소하고 노이즈 조각을 정리한 뒤 객체는 COCO polygon, 영역은 RLE mask로 저장합니다.</p>
+</section>
+<section>
+<h2>경량 모델 증류</h2>
+<p>Vision foundation model distillation으로 GPU 50.81 FPS 속도의 13.94M 경량 student 모델을 직접 개발했습니다. Reference frame 마스크의 공간 정보를 압축·저장하고 memory attention으로 프레임 간 전파하며, teacher feature를 이미지→비디오 두 단계로 증류 학습했습니다.</p>
+</section>
+<section>
+<h2>추론 및 메모리 최적화</h2>
+<p>이미지와 비디오 경로가 단일 vision encoder·neck을 공유하고 클릭 간 이미지 feature를 캐싱하며, GPU 추론과 CPU 후처리를 분리해 운영합니다. 비디오 경로의 메모리와 전송 병목을 해소하기 위해 모델 모듈을 TensorRT FP16 엔진으로 변환하고 CPU‑GPU 전송과 메모리 offload 최적화를 적용했습니다.</p>
+</section>
+<section>
+<h2>과수원 주행 데이터 확보</h2>
+<p>QGIS 분석과 현장 실측으로 과수원 17곳을 섭외해 주행 데이터 7,231분을 확보했고, 장애물·주행 가능 영역 시나리오 10종을 작성했습니다.</p>
+</section>
+<section>
+<h2>세 단계 캡셔닝</h2>
+<p>검증된 instance 마스크에 오픈웨이트 vision‑language 모델로 세 층의 캡션(객체 캡션, 장면 맥락 관계 캡션, 전체 이미지 캡션)을 생성하고, 불확실한 케이스는 두 번째 검토를 거쳐 어노테이션에 연결해 <a href="/ko/projects/language-distilled-segmentation.html">open‑vocabulary VLM</a> 업그레이드 학습에 활용했습니다.</p>
+</section>
+<section>
+<h2>결과</h2>
+<p>Daedong AILab 사내에 배포되어 RT‑100 open‑vocabulary 모델 두 세대의 학습 데이터를 구축했습니다.</p>
+</section>
+<nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/language-distilled-segmentation.html"><span class="dir quiet">이전</span>RT‑100 자율주행 운반·제초 로봇</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/strawberry-cultivation.html"><span class="dir quiet">다음</span>CES 2025 딸기 재배 로봇</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

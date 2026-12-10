@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-Labeling &amp; Data Collection, Jaewoo Choi</title>
+<meta name="description" content="A prompt-guided auto-labeling pipeline and lightweight distilled model for images and video at Daedong AILab. Reduced per-image labeling cost by 96.6% compared to outsourced crowdsourcing.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Auto-Labeling &amp; Data Collection, Jaewoo Choi">
+<meta property="og:description" content="A prompt-guided auto-labeling pipeline and lightweight distilled model for images and video at Daedong AILab. Reduced per-image labeling cost by 96.6% compared to outsourced crowdsourcing.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="/#work">Work</a>
+<a href="/#record">Patent and awards</a>
+<a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="/projects/auto-labeling.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/auto-labeling.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present.</p>
+<h1>Auto‑Labeling &amp; Data Collection</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">Reduced per‑image labeling cost by 96.6% compared to outsourced crowdsourcing and cut video‑path GPU memory from 11.9 GB to 2.6 GB.</p></div><div class="kv-row"><span class="kv-k role-k quiet">Role</span><p class="kv-v role-v">Led the project, distilled a lightweight 13.94M model (50.81 FPS), and built the prompting, TensorRT FP16 inference, and post‑processing pipeline. Serving and deployment were handled by the Backend team.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="678" muted playsinline controls preload="metadata" poster="/assets/frames/auto-labeling-canvas.jpg" aria-label="Orchard video in the labeling tool, with masks carried to the next frames."><source src="/assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>Before this pipeline, orchard segmentation data and region‑grounded vision‑language data were labeled manually, making large‑scale dataset iteration slow and expensive.</p>
+</section>
+<section>
+<h2>Role</h2>
+<p>Beyond the inference pipeline and distilled model, I defined the label taxonomy, wrote annotation guidelines, recruited orchards for data collection, and built the three‑stage captioning pipeline.</p>
+</section>
+<section>
+<h2>Method</h2>
+<ol>
+<li>Interactive click prompts refine single‑frame object masks and propagate consistent track IDs across video frames, with cleanup exporting COCO polygons and RLE masks.</li>
+<li>Distilled a lightweight student model from a vision foundation teacher in two stages (image, then video), compressing reference‑frame mask spatial information and propagating masks via memory attention.</li>
+<li>Optimized video‑path throughput and memory via TensorRT FP16 engines, shared image/video encoders, and CPU‑GPU transfer and memory offload optimizations.</li>
+</ol>
+</section>
+<section>
+<h2>Auto‑labeling pipeline</h2>
+<p>The pipeline supports both interactive still‑image labeling and tracked video mask propagation. A shared vision encoder and feature neck extract frame features once per frame; on still images, prompt‑guided decoding refines click prompts into object masks without running video memory tracking. In video, reference‑frame masks are carried across subsequent frames under consistent track IDs, with later‑frame corrections fed back as updated conditioning frames.</p>
+<figure class="arch"><img src="/assets/figures/auto-labeling-system.png" width="2600" height="1540" alt="Auto-labeling system. Top: a vision encoder and feature neck feed prompt-guided mask decoding, and memory attention with a memory bank propagates tracked objects across video frames into post-processing that exports COCO polygons and RLE masks. Bottom: finished labels are captioned in three stages (object, relation, and image captions), reviewed with a second check for uncertain cases, and linked to annotations to train the open-vocabulary detector upgrade."><figcaption>Prompt‑guided segmentation and video tracking feed post‑processing into COCO polygons and RLE masks, followed by three‑stage captioning.</figcaption></figure>
+<p>Post‑processing resolves object and region overlaps, filters noisy fragments, and exports objects as COCO polygons and regions as RLE masks.</p>
+</section>
+<section>
+<h2>Lightweight distilled model</h2>
+<p>I developed a lightweight 13.94M student model via vision foundation model distillation, running at 50.81 FPS on GPU. It compresses reference‑frame mask spatial information and propagates masks across frames via memory attention, distilling teacher features in two stages: image first, then video.</p>
+</section>
+<section>
+<h2>Inference and memory optimization</h2>
+<p>The image and video paths share a single vision encoder and neck with cached image features between clicks, while GPU inference and CPU post‑processing run decoupled. To eliminate video‑path memory and transfer bottlenecks, I converted the model modules into TensorRT FP16 engines and applied CPU‑GPU transfer and memory offload optimizations.</p>
+</section>
+<section>
+<h2>Orchard driving data collection</h2>
+<p>I recruited 17 orchards using QGIS analysis and field surveys, securing 7,231 minutes of orchard driving data, and authored 10 obstacle and drivable‑area scenarios.</p>
+</section>
+<section>
+<h2>Three‑stage captioning</h2>
+<p>Verified instance masks pass through an open‑weight vision‑language captioning pipeline producing three levels of text: object captions, scene‑context relation captions, and whole‑image captions. Uncertain cases undergo a second review before linking to annotations for training the caption‑trained <a href="/projects/language-distilled-segmentation.html">open‑vocabulary VLM</a>.</p>
+</section>
+<section>
+<h2>Result</h2>
+<p>Deployed internally at Daedong AILab; its outputs trained both generations of the RT‑100 open‑vocabulary perception models.</p>
+</section>
+<nav class="pager" aria-label="Adjacent projects"><a href="/projects/language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="/#work">All work</a><a href="/projects/strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

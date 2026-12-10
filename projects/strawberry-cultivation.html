@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CES 2025 Strawberry Cultivation Robot, Jaewoo Choi</title>
+<meta name="description" content="Diffusion Policy for three strawberry cultivation tasks, trained on UMI demonstrations. The policies reached a success rate of 93.8% for transplanting, 87.5% for flower thinning, and 84.0% for runner handling. The policies ran live at the CES 2025 booth.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CES 2025 Strawberry Cultivation Robot, Jaewoo Choi">
+<meta property="og:description" content="Diffusion Policy for three strawberry cultivation tasks, trained on UMI demonstrations. The policies reached a success rate of 93.8% for transplanting, 87.5% for flower thinning, and 84.0% for runner handling. The policies ran live at the CES 2025 booth.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script>
+(function () {
+  var KEY = "lang";
+  var page = document.documentElement.lang === "ko" ? "ko" : "en";
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) { return; }
+  if (stored === "en" || stored === "ko") return;
+  var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+  var ref = document.referrer;
+  var local = !ref || ref.indexOf(location.origin + "/") === 0;
+  var home = location.pathname === "/" || location.pathname === "/index.html";
+  if (page === "en" && home && local && nav.slice(0, 2) === "ko") {
+    try { localStorage.setItem(KEY, "ko"); } catch (e) {}
+    location.replace("/ko/" + location.hash);
+    return;
+  }
+  try { localStorage.setItem(KEY, page); } catch (e) {}
+})();
+</script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="/">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="/#work">Work</a>
+<a href="/#record">Patent and awards</a>
+<a href="/#experience">Experience</a>
+<a href="/#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="/projects/strawberry-cultivation.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="/ko/projects/strawberry-cultivation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present.</p>
+<h1>CES 2025 Strawberry Cultivation Robot</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">Diffusion Policy reached a success rate of 93.8% for transplanting, 87.5% for flower thinning, and 84.0% for runner handling. The policies ran live at the CES 2025 booth.</p></div><div class="kv-row"><span class="kv-k role-k quiet">Role</span><p class="kv-v role-v">Led the vision side, the data pipeline, and Diffusion Policy training for all three tasks.</p></div></div>
+</div>
+</header>
+<figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="/assets/frames/strawberry-booth.jpg" aria-label="Strawberry cultivation at the CES 2025 booth."><source src="/assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>A strawberry cultivation robot has to transplant seedlings, thin flowers, and handle runners. Each task gets its own policy, learned from human demonstrations recorded with a Universal Manipulation Interface (UMI) — a hand‑held gripper with a wrist‑mounted GoPro that matches the camera viewpoint on the robot arm.</p>
+</section>
+<section>
+<h2>Role</h2>
+<p>Owned the pipeline from raw GoPro recordings to a trained policy per task on top of the open‑source UMI and Diffusion Policy codebase, adding manual trajectory review, automated bad‑trajectory filtering, and SLAM cleanup. Robot‑side action post‑processing was handled by teammates.</p>
+</section>
+<section>
+<h2>Data collection and SLAM pipeline</h2>
+<p>Human demonstrations are recorded with a wrist‑mounted GoPro on a hand‑held UMI gripper covering workspace mapping, gripper calibration, and per‑task execution. Camera and IMU intrinsics were calibrated prior to processing.</p>
+<p>Using ORB‑SLAM3 in monocular‑inertial mode, a shared workspace map is built first, and demonstration recordings are localized in parallel against that map in a batch pipeline to recover 6‑DoF trajectories.</p>
+</section>
+<section>
+<h2>Episode filtering and dataset</h2>
+<p>Recovered 3D trajectories undergo manual inspection, gap‑based splitting, and automated bad‑trajectory filtering to remove tracking dropouts and drift. The curated dataset contains 12,229 6‑DoF trajectories aligned with wrist frames and gripper widths per task.</p>
+</section>
+<section>
+<h2>Diffusion Policy architecture and training</h2>
+<p>Each task uses its own Diffusion Policy conditioned on a short history of wrist RGB frames and robot state (relative pose, 6D rotation, and gripper width). A pretrained vision encoder is fine‑tuned end‑to‑end with the action denoising network, which generates future action sequences via iterative DDIM denoising.</p>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Diffusion Policy for the strawberry tasks. Wrist RGB frames pass through a fine-tuned pretrained vision encoder to produce visual features, which combine with normalized robot state history in observation conditioning. An action denoising network predicts noise at each step and a DDIM scheduler iteratively denoises initial noise into a 6-DoF pose and gripper action sequence for receding-horizon robot-side post-processing and control."></figure>
+<p>Transplanting, flower thinning, and runner handling were trained separately on their respective curated datasets for live deployment.</p>
+</section>
+<section>
+<h2>On‑robot deployment</h2>
+<p>All three tasks ran live at CES 2025 on a 6‑axis collaborative arm equipped with an electric gripper and wrist camera. At each control cycle, the policy predicts future target actions from fresh wrist frames and robot state, passing them to robot‑side post‑processing and motion control handled by teammates.</p>
+</section>
+<nav class="pager" aria-label="Adjacent projects"><a href="/projects/auto-labeling.html"><span class="dir quiet">Previous</span>Auto‑Labeling &amp; Data Collection</a><a href="/#work">All work</a><a href="/projects/cad-free-assembly.html"><span class="dir quiet">Next</span>CAD‑Free Assembly</a></nav>
+</main>
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("video").forEach(function (v) {
+    v.muted = true;
+    if (reduce) {
+      v.removeAttribute("autoplay");
+      v.pause();
+      v.controls = true;
+    }
+  });
+})();
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>
