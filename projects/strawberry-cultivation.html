@@ -78,17 +78,17 @@
 </section>
 <section>
 <h2>Episode filtering and dataset</h2>
-<p>Recovered 3D trajectories undergo manual inspection, gap‑based splitting, and automated bad‑trajectory filtering to remove tracking dropouts and drift. The curated dataset contains 12,229 6‑DoF trajectories aligned with wrist frames and gripper widths per task.</p>
+<p>Recovered 3D trajectories undergo manual inspection, gap‑based splitting, and automated bad‑trajectory filtering to remove tracking dropouts and drift. The curated dataset contains 12,229 6‑DoF trajectories aligned with wrist camera frames and gripper widths per task.</p>
 </section>
 <section>
 <h2>Diffusion Policy architecture and training</h2>
-<p>Each task uses its own Diffusion Policy conditioned on a short history of wrist RGB frames and robot state (relative pose, 6D rotation, and gripper width). A pretrained vision encoder is fine‑tuned end‑to‑end with the action denoising network, which generates future action sequences via iterative DDIM denoising.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Diffusion Policy for the strawberry tasks. Wrist RGB frames pass through a fine-tuned pretrained vision encoder to produce visual features, which combine with normalized robot state history in observation conditioning. An action denoising network predicts noise at each step and a DDIM scheduler iteratively denoises initial noise into a 6-DoF pose and gripper action sequence for receding-horizon robot-side post-processing and control."></figure>
+<p>Each task uses its own Diffusion Policy conditioned on a short history of wrist camera RGB frames and robot state (relative pose, 6D rotation, and gripper width). A pretrained vision encoder is fine‑tuned end‑to‑end with the action denoising network, which generates future action sequences via iterative DDIM denoising.</p>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Diffusion Policy for the strawberry tasks. Wrist camera RGB frames pass through a fine-tuned pretrained vision encoder to produce visual features, which combine with normalized robot state history in observation conditioning. An action denoising network predicts noise at each step and a DDIM scheduler iteratively denoises initial noise into a 6-DoF pose and gripper action sequence for receding-horizon robot-side post-processing and control."></figure>
 <p>Transplanting, flower thinning, and runner handling were trained separately on their respective curated datasets for live deployment.</p>
 </section>
 <section>
 <h2>On‑robot deployment</h2>
-<p>All three tasks ran live at CES 2025 on a 6‑axis collaborative arm equipped with an electric gripper and wrist camera. At each control cycle, the policy predicts future target actions from fresh wrist frames and robot state, passing them to robot‑side post‑processing and motion control handled by teammates.</p>
+<p>All three tasks ran live at CES 2025 on a 6‑axis collaborative arm equipped with an electric gripper and wrist camera. At each control cycle, the policy predicts future target actions from fresh wrist camera frames and robot state, passing them to robot‑side post‑processing and motion control handled by teammates.</p>
 </section>
 <nav class="pager" aria-label="Adjacent projects"><a href="/projects/auto-labeling.html"><span class="dir quiet">Previous</span>Auto‑Labeling &amp; Data Collection</a><a href="/#work">All work</a><a href="/projects/cad-free-assembly.html"><span class="dir quiet">Next</span>CAD‑Free Assembly</a></nav>
 </main>

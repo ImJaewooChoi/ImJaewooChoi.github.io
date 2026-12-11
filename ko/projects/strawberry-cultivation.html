@@ -78,17 +78,17 @@
 </section>
 <section>
 <h2>에피소드 필터링 및 데이터셋</h2>
-<p>복원된 3D trajectory를 수동 검수하고 추적 끊김 구간을 분할한 뒤, 불량 trajectory 자동 필터링으로 잔여 이탈 데이터를 제거했습니다. 최종 학습 데이터셋에는 작업별 손목 프레임·그리퍼 폭과 정렬된 6‑DoF trajectory 12,229건이 포함됩니다.</p>
+<p>복원된 3D trajectory를 수동 검수하고 추적 끊김 구간을 분할한 뒤, 불량 trajectory 자동 필터링으로 잔여 이탈 데이터를 제거했습니다. 최종 학습 데이터셋에는 작업별 Wrist Camera 프레임·그리퍼 폭과 정렬된 6‑DoF trajectory 12,229건이 포함됩니다.</p>
 </section>
 <section>
 <h2>Diffusion Policy 구조 및 학습</h2>
-<p>작업별 Diffusion Policy는 최근 손목 RGB 프레임과 로봇 상태(상대 포즈, 6D 회전 표현, gripper width)를 조건으로 받습니다. 사전학습된 vision encoder를 action denoising network와 함께 end‑to‑end로 학습하고, 반복적 DDIM denoising으로 미래 액션 시퀀스를 생성합니다.</p>
-<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2560" height="1010" alt="딸기 작업용 Diffusion Policy. 손목 RGB 프레임이 end-to-end로 학습되는 사전학습 vision encoder를 거쳐 시각 특징이 되고, 정규화된 로봇 상태 이력과 함께 observation conditioning으로 결합됩니다. Action denoising network가 각 단계의 노이즈를 예측하면 DDIM scheduler가 초기 노이즈를 반복적으로 제거해 6-DoF 포즈와 gripper 액션 시퀀스를 생성하고 로봇 측 후처리 및 제어로 넘깁니다."></figure>
+<p>작업별 Diffusion Policy는 최근 Wrist Camera RGB 프레임과 로봇 상태(상대 포즈, 6D 회전 표현, gripper width)를 조건으로 받습니다. 사전학습된 vision encoder를 action denoising network와 함께 end‑to‑end로 학습하고, 반복적 DDIM denoising으로 미래 액션 시퀀스를 생성합니다.</p>
+<figure class="arch"><img src="/assets/figures/strawberry-policy.png" width="2560" height="1010" alt="딸기 작업용 Diffusion Policy. Wrist Camera RGB 프레임이 end-to-end로 학습되는 사전학습 vision encoder를 거쳐 시각 특징이 되고, 정규화된 로봇 상태 이력과 함께 observation conditioning으로 결합됩니다. Action denoising network가 각 단계의 노이즈를 예측하면 DDIM scheduler가 초기 노이즈를 반복적으로 제거해 6-DoF 포즈와 gripper 액션 시퀀스를 생성하고 로봇 측 후처리 및 제어로 넘깁니다."></figure>
 <p>모종 이식, 꽃 솎기, 런너 정리는 각 작업 데이터셋으로 개별 학습해 현장 시연에 적용했습니다.</p>
 </section>
 <section>
 <h2>로봇 실차 적용</h2>
-<p>세 작업 모두 전동 그리퍼와 손목 카메라를 장착한 6축 협동로봇 팔에서 CES 2025 현장에 실시간 적용했습니다. 제어 주기마다 최신 손목 프레임과 로봇 상태에서 미래 액션 시퀀스를 예측해 팀원이 담당한 로봇 측 후처리 및 모션 제어기로 전달합니다.</p>
+<p>세 작업 모두 전동 그리퍼와 손목 카메라를 장착한 6축 협동로봇 팔에서 CES 2025 현장에 실시간 적용했습니다. 제어 주기마다 최신 Wrist Camera 프레임과 로봇 상태에서 미래 액션 시퀀스를 예측해 팀원이 담당한 로봇 측 후처리 및 모션 제어기로 전달합니다.</p>
 </section>
 <nav class="pager" aria-label="인접 프로젝트"><a href="/ko/projects/auto-labeling.html"><span class="dir quiet">이전</span>Auto‑Labeling · 데이터 수집</a><a href="/ko/#work">전체 작업</a><a href="/ko/projects/cad-free-assembly.html"><span class="dir quiet">다음</span>CAD‑Free Assembly</a></nav>
 </main>
