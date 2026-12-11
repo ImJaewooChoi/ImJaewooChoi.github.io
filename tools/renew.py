@@ -351,6 +351,12 @@ document.querySelectorAll("a[data-lang]").forEach(function (a) {
 </script>
 """
 
+# Lightweight privacy-friendly visit counter (loaded async at body end; omits 404).
+ANALYTICS_SCRIPT = (
+    '<script data-goatcounter="https://imjaewoochoi.goatcounter.com/count" '
+    'async src="https://gc.zgo.at/count.js"></script>\n'
+)
+
 
 def head(title, desc, path, lang="en"):
     own = lang_path(path, lang)
@@ -598,7 +604,7 @@ def home_page(lang="en"):
 {below}
 </div>
 </main>
-{SCRIPT}{SWITCH_SCRIPT}</body>
+{SCRIPT}{SWITCH_SCRIPT}{ANALYTICS_SCRIPT}</body>
 </html>
 """
     return harden_html(body)
@@ -853,7 +859,7 @@ def project_page(project, lang="en"):
 </section>
 {role}{method_section}{extra}{result}{pager(project, lang)}
 </main>
-{SCRIPT}{SWITCH_SCRIPT}</body>
+{SCRIPT}{SWITCH_SCRIPT}{ANALYTICS_SCRIPT}</body>
 </html>
 """
     return harden_html(body)
