@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-Based Bin Picking, Jaewoo Choi</title>
+<meta name="description" content="I used PCA and ICP to align CAD templates with individual point clouds and estimate 6D pick poses.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CAD-Based Bin Picking, Jaewoo Choi">
+<meta property="og:description" content="I used PCA and ICP to align CAD templates with individual point clouds and estimate 6D pick poses.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#record">Patent and awards</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="bin-picking.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/bin-picking.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, Jan. 2023–May 2024 · Gyeonggi, Korea</p>
+<h1>CAD‑Based <span class="title-tail">Bin Picking</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I estimated the position and orientation for grasping each overlapping part in a bin.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I separated each part’s point cloud using its mask, aligned the visible CAD surface with PCA and refined the fit with ICP. I screened 6D pick poses using registration fitness and inlier RMSE.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/bin-arm.jpg" aria-label="A cobot arm during CAD-based bin picking."><source src="../assets/video/bin-picking.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Goal and inputs</h2>
+<p>The robot needed a pick pose for each part in a bin. I used RGB‑D images and the parts&#x27; CAD models to estimate those poses.</p>
+</section>
+<section>
+<h2>Problem</h2>
+<p>Parts in a bin overlap and face different directions. I needed to estimate a pick pose for each part from the visible portion of its surface.</p>
+</section>
+<section>
+<h2>Implementation</h2>
+<ol>
+<li>I extracted the points inside each instance mask to build a point cloud for each part.</li>
+<li>I built a visible‑surface template for each pick pose defined in the CAD model. I aligned it with the observed point cloud using PCA and refined the alignment with ICP.</li>
+<li>I used eye‑to‑hand calibration to express the selected 6D pick poses in the robot frame.</li>
+</ol>
+</section>
+<section>
+<h2>System diagram</h2>
+<p>When only part of a surface is visible, a small error can reflect a fit to very few points. I checked both registration fitness and inlier RMSE before transforming a candidate pose into the robot frame.</p>
+<figure class="arch"><img src="../assets/figures/bin-picking-system.png" width="2640" height="1320" alt="Flow that extracts point clouds with instance masks, aligns visible-surface CAD templates with PCA initialization and ICP, and transforms a pose that passes fit and error checks into the robot base frame."><figcaption>Trained the instance segmentation model and implemented CAD‑template pose estimation.
+<a class="figure-view-link" href="../assets/figures/bin-picking-system.png">View full‑size image</a></figcaption></figure>
+</section>
+<nav class="pager" aria-label="Project navigation"><a href="cad-free-assembly.html"><span class="dir quiet">Previous</span>CAD‑Free Assembly</a><a href="../index.html#work">All projects</a><a href="ros-6d-vision.html"><span class="dir quiet">Next</span>Eye‑to‑Hand Calibration Automation</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

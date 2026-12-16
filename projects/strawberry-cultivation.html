@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CES 2025 Strawberry Cultivation Robot, Jaewoo Choi</title>
+<meta name="description" content="A colleague and I trained a separate Diffusion Policy for each of the 3 strawberry cultivation tasks the robot demonstrated at CES 2025.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CES 2025 Strawberry Cultivation Robot, Jaewoo Choi">
+<meta property="og:description" content="A colleague and I trained a separate Diffusion Policy for each of the 3 strawberry cultivation tasks the robot demonstrated at CES 2025.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#record">Patent and awards</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="strawberry-cultivation.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/strawberry-cultivation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
+<h1>CES 2025 Strawberry <span class="title-tail">Cultivation Robot</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The robot demonstrated 3 strawberry cultivation tasks at CES 2025. It transplanted seedlings, thinned flowers and removed runners.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">A colleague and I trained a Diffusion Policy for each task. I synchronized video frames with gripper trajectories to prepare training data. Teammates handled inference integration, post‑processing and robot control.</p></div></div>
+</div>
+</header>
+<figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../assets/frames/strawberry-booth.jpg" aria-label="Strawberry cultivation at the CES 2025 booth."><source src="../assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>The recordings showed a person moving a handheld gripper. They contained no robot commands, so I needed to recover the TCP pose and gripper width at each frame to train the policy.</p>
+</section>
+<section>
+<h2>Trajectories and <span class="title-tail">training data</span></h2>
+<p>I built a pipeline to recover and review trajectories from batches of demonstration videos. Within each continuous tracking segment, I paired observations through the current frame with the action sequence starting at that frame.</p>
+</section>
+<section>
+<h2>Demonstration data and camera tracking</h2>
+<p>The team recorded each task with a wrist camera mounted on a handheld gripper. I calibrated the camera and IMU, mapped the workspace with ORB‑SLAM3 and used that map to recover the 6‑DoF camera trajectory for each recording.</p>
+</section>
+<section>
+<h2>Trajectory review and training episodes</h2>
+<p>I reviewed trajectory plots and excluded short segments and periods of tracking loss. Each remaining continuous segment became a training episode.</p>
+<p>I used the camera‑to‑gripper transform to convert camera poses to TCP poses and interpolated gripper widths at the video frame timestamps.</p>
+</section>
+<section>
+<h2>Observation–action pairs and Diffusion Policy training</h2>
+<p>Within each episode, I paired wrist camera images and robot states through the current frame with a sequence of TCP poses and gripper widths starting at that frame. A colleague and I trained a separate Diffusion Policy for each task using those pairs.</p>
+<p>The action denoising network uses visual features from the vision encoder and the robot state as conditioning inputs. At inference, the DDIM scheduler uses the network’s predictions to refine the action sequence step by step.</p>
+<figure class="arch"><img src="../assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Diffusion Policy flow combining Wrist Camera RGB and robot state through observation conditioning. An action denoising network and DDIM scheduler produce an action sequence for action post-processing and robot control. The separate image shows a recorded demonstration trajectory."><figcaption><a class="figure-view-link" href="../assets/figures/strawberry-policy.png">View full‑size image</a></figcaption></figure>
+</section>
+<section>
+<h2>CES booth demonstration</h2>
+<p>At the booth, the robot ran a separate policy for each task. My teammates integrated inference with the robot, processed the predicted gripper motions and handled robot control.</p>
+</section>
+<nav class="pager" aria-label="Project navigation"><a href="auto-labeling.html"><span class="dir quiet">Previous</span>Auto‑Labeling &amp; Data Collection</a><a href="../index.html#work">All projects</a><a href="cad-free-assembly.html"><span class="dir quiet">Next</span>CAD‑Free Assembly</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

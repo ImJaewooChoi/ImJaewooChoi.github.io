@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-Labeling &amp; Data Collection, Jaewoo Choi</title>
+<meta name="description" content="I designed orchard driving scenarios, wrote annotation guidelines and automated video mask generation. I paired reviewed masks with captions to prepare training data for the second RT-100 perception model.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Auto-Labeling &amp; Data Collection, Jaewoo Choi">
+<meta property="og:description" content="I designed orchard driving scenarios, wrote annotation guidelines and automated video mask generation. I paired reviewed masks with captions to prepare training data for the second RT-100 perception model.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#record">Patent and awards</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="auto-labeling.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/auto-labeling.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
+<h1>Auto‑Labeling &amp; <span class="title-tail">Data Collection</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I built a training dataset for the second RT‑100 perception model from orchard driving footage. I paired each object description with its reviewed mask and each scene description with the full image.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I led orchard data collection and annotation. I developed a lightweight video segmentation model using feature distillation and implemented GPU‑based mask propagation. Tracking resumes from the frame an annotator corrects. The backend team deployed the segmentation model and handled serving. The development team built the annotation UI.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="944" height="528" muted playsinline controls preload="metadata" poster="../assets/frames/auto-labeling-canvas.jpg" aria-label="Object masks propagated across successive frames of orchard footage."><source src="../assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>Two boxes in an orchard lane belong to the same class, but each needs its own mask. If one box briefly disappears from view, the tracker needs to follow the same box when it reappears.</p>
+</section>
+<section>
+<h2>Orchard selection and <span class="title-tail">driving scenarios</span></h2>
+<p>I shortlisted orchards in QGIS and measured lane widths on site. I wrote driving scenarios that included partially hidden objects for obstacle detection and shaded lanes for drivable area segmentation. I collected driving footage with the team and selected scenes for annotation.</p>
+</section>
+<section>
+<h2>Object classes and annotation guidelines</h2>
+<p>I wrote guidelines for annotating people and boxes as individual instances and unpaved ground and vegetation as regions. For partially hidden objects, the deciding factor was whether the annotator could still identify the object.</p>
+<p>One example in the guide shows a mask for a distant forest extending over fruit trees in the foreground. The instructions specify that the forest mask should exclude those trees.</p>
+</section>
+<section>
+<h2>Mask supervision and feature distillation</h2>
+<p>I trained the lightweight video segmentation model (the student) using frame‑level mask supervision and feature distillation. I compared the predicted masks with the ground truth and trained the student to match the teacher’s features in two modules.</p>
+<ul>
+<li>The <strong>Image Encoder</strong> provided visual features from the current frame.</li>
+<li>The <strong>Memory Attention</strong> output also incorporated information from earlier frames.</li>
+</ul>
+<figure class="arch"><img src="../assets/figures/auto-labeling-overview.svg" width="1280" height="820" alt="Mask supervision and feature distillation, video mask review and training data for the second RT‑100 model"><figcaption>The three panels show how I trained the lightweight model, how annotators reviewed propagated masks and how I paired captions with masks and images.
+<a class="figure-view-link" href="../assets/figures/auto-labeling-overview.svg">View full‑size image</a></figcaption></figure>
+</section>
+<section>
+<h2>GPU‑based video mask propagation</h2>
+<p>When an annotator clicks a box in a reference frame, the preview API I built returns its mask. Once the annotator confirms the boundary, the tracker follows the box on the GPU and generates masks for subsequent frames.</p>
+<p>If the mask shifts to a neighboring box after an occlusion, the annotator corrects the boundary of the original box. I made propagation restart from that frame using the corrected mask as the new reference. I also optimized TensorRT inference and mask post‑processing.</p>
+</section>
+<section>
+<h2>Training data for the second RT‑100 perception model</h2>
+<p>I saved reviewed masks as COCO polygons or RLE masks. I then used a vision‑language model to generate captions for the <a href="language-distilled-segmentation.html">second RT‑100 perception model</a>.</p>
+<p>I linked each <strong>object caption</strong> to its corresponding mask and each <strong>image caption</strong> to the entire scene. When several boxes appear in a single frame, the masks identify which box each description refers to.</p>
+</section>
+<nav class="pager" aria-label="Project navigation"><a href="language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="../index.html#work">All projects</a><a href="strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Farm 예찰 로봇, Jaewoo Choi</title>
+<meta name="description" content="온실 레일 인식 모델 개발 · 도킹 전 정렬 자세 계산">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Smart Farm 예찰 로봇, Jaewoo Choi">
+<meta property="og:description" content="온실 레일 인식 모델 개발 · 도킹 전 정렬 자세 계산">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="../index.html#work">프로젝트</a>
+<a href="../index.html#record">특허와 수상</a>
+<a href="../index.html#experience">경력</a>
+<a href="../index.html#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="../../projects/smart-farm-rail.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="smart-farm-rail.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
+<h1>Smart Farm 예찰 로봇</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v"><strong>온실 레일 인식 모델 개발</strong> 낙엽에 가린 구간을 포함한 레일 전체 영역과 중심선을 온실 RGB 영상에서 예측</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v"><strong>도킹 전 정렬 자세 계산</strong> 레일 예측 결과를 바탕으로 진입 전 로봇의 정렬 위치와 방향 계산</p></div></div>
+</div>
+</header>
+<figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../../assets/frames/smart-farm-drive.jpg" aria-label="온실 레일을 따라 주행하는 예찰 로봇."><source src="../../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>낙엽에 가린 레일 영역과 중심선 예측</h2>
+<p>낙엽이 레일을 덮으면 영상에서 하나의 레일이 여러 조각으로 보입니다. 레일의 위치와 폭을 추정하려면 가려진 구간까지 파악해야 했습니다.</p>
+<p>온실 RGB 영상에서 보이는 레일의 특징과 픽셀별 레일 확률을 영상 전체의 특징과 결합했습니다. 가려진 구간까지 레일 전체 영역과 중심선을 각각 예측하도록 Amodal Segmentation 모델을 설계했습니다.</p>
+<p>잎을 합성한 영상의 예측 마스크를 원본 정답 마스크와 대조해 레일이 끊기거나 U자 끝이 넓어지는 구간을 살폈습니다.</p>
+</section>
+<section>
+<h2>도킹을 위한 로봇 정렬</h2>
+<p>예측한 레일을 기준으로 도킹 전에 로봇이 맞춰야 할 위치와 방향을 계산했습니다.</p>
+</section>
+<nav class="pager" aria-label="프로젝트 탐색"><span></span><a href="../index.html#work">전체 프로젝트</a><a href="language-distilled-segmentation.html"><span class="dir quiet">다음</span>RT‑100 자율주행 운반·제초 로봇</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

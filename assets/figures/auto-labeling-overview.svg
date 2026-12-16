@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-labelledby="title desc">
+  <title id="title">Auto-labeling project overview</title>
+  <desc id="desc">Three separate views of model training, video mask review and training data for the second RT-100 perception model.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #162b38; }
+    .heading { font-size: 32px; font-weight: 700; }
+    .label { font-size: 26px; font-weight: 700; }
+    .body { font-size: 23px; fill: #395365; }
+    .tag { font-size: 20px; font-weight: 700; fill: #00665f; }
+    .rule { stroke: #c3d3d9; stroke-width: 2; fill: none; }
+    .arrow { stroke: #14766e; stroke-width: 3; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+  <rect width="1280" height="820" fill="#fff"/>
+  <rect x="16" y="16" width="1248" height="232" rx="16" fill="#eff7f6"/>
+  <text class="heading" x="48" y="68">Training the lightweight video segmentation model</text>
+  <path class="rule" d="M48 90H1232 M592 110V222"/>
+  <text class="tag" x="48" y="132">MASK SUPERVISION</text>
+  <text class="label" x="48" y="171">Frame-level annotations</text>
+  <text class="body" x="48" y="207">Match predicted masks to reviewed labels.</text>
+  <text class="tag" x="626" y="132">FEATURE DISTILLATION</text>
+  <text class="label" x="626" y="171">Teacher and student features</text>
+  <text class="body" x="626" y="207">Match Image Encoder and Memory Attention outputs.</text>
+  <rect x="16" y="268" width="1248" height="278" rx="16" fill="#f4f6f8"/>
+  <text class="heading" x="48" y="320">Video mask propagation and review</text>
+  <path class="rule" d="M48 342H1232"/>
+  <g text-anchor="middle">
+    <text class="label" x="209" y="400">Select an object</text>
+    <text class="body" x="209" y="437">Set the reference mask</text>
+    <text class="label" x="640" y="400">Propagate masks</text>
+    <text class="body" x="640" y="437">Track across frames on the GPU</text>
+    <text class="label" x="1071" y="400">Review masks</text>
+    <text class="body" x="1071" y="437">Correct any boundary errors</text>
+  </g>
+  <path class="arrow" d="M363 393H448 M438 383L448 393L438 403 M832 393H917 M907 383L917 393L907 403"/>
+  <path class="arrow" d="M1071 459V485H640V459 M630 469L640 459L650 469"/>
+  <text class="body" text-anchor="middle" x="855" y="522">Restart tracking from the corrected frame</text>
+  <rect x="16" y="566" width="1248" height="238" rx="16" fill="#eff7f6"/>
+  <text class="heading" x="48" y="618">Training data for the second RT-100 perception model</text>
+  <path class="rule" d="M48 640H1232 M592 660V778"/>
+  <text class="tag" x="48" y="684">OBJECT CAPTION</text>
+  <text class="label" x="48" y="726">One object</text>
+  <text class="body" x="48" y="764">Pair the description with its reviewed mask.</text>
+  <text class="tag" x="626" y="684">IMAGE CAPTION</text>
+  <text class="label" x="626" y="726">The entire scene</text>
+  <text class="body" x="626" y="764">Pair the description with the original image.</text>
+</svg>

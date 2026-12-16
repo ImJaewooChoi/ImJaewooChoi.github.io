@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT-100 Autonomous Transport &amp; Weeding Robot, Jaewoo Choi</title>
+<meta name="description" content="Mask-based 3D obstacle localization on the RT-100 using depth back-projection and a camera-to-robot coordinate transform.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="RT-100 Autonomous Transport &amp; Weeding Robot, Jaewoo Choi">
+<meta property="og:description" content="Mask-based 3D obstacle localization on the RT-100 using depth back-projection and a camera-to-robot coordinate transform.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#record">Patent and awards</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="language-distilled-segmentation.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/language-distilled-segmentation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
+<h1>RT‑100 Autonomous Transport &amp; <span class="title-tail">Weeding Robot</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I back‑projected depth values within each predicted mask using camera intrinsics, then used camera extrinsics to transform the 3D points into the robot frame.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I designed an open‑vocabulary VLM and pretrained it on general‑purpose datasets and orchard images. I converted the initial model to TensorRT, deployed it on the robot and used its predicted masks to estimate obstacle positions.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/rt100-field.jpg" aria-label="RT-100 weeding and transport robots driving in a field. Footage from the Daedong TV YouTube channel."><source src="../assets/video/rt100.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>In unstructured orchards, off-road driving conditions changed with the weather and season. The robot had to recognize a range of obstacles, including objects left behind by farm workers.</p>
+</section>
+<section>
+<h2>Training data and <span class="title-tail">obstacle localization</span></h2>
+<p>The initial model uses class names to distinguish objects. For the second model, I prepared training data with descriptions of individual objects and entire scenes.</p>
+</section>
+<section>
+<h2>Implementation</h2>
+<h3>Open‑vocabulary <span class="title-tail">VLM design</span></h3>
+<p>The initial model took an image and class names as input and returned only instance masks, one per object.</p>
+<figure class="arch"><img src="../assets/figures/open-vocab-initial.png" width="2560" height="1130" alt="Given an orchard image and the class names person and box, the VLM returns separate instance masks for the person and the box."><figcaption>The example shows separate masks for the person and the box in the same frame.
+<a class="figure-view-link" href="../assets/figures/open-vocab-initial.png">View full‑size image</a></figcaption></figure>
+<h3>Data for the <span class="title-tail">second model</span></h3>
+<p>I paired each object caption with its reviewed mask and each image caption with the full scene.</p>
+<h3>Fixing the target classes for <span class="title-tail">TensorRT deployment</span></h3>
+<p>Before each deployment, I fixed the target classes to match the season and task, then precomputed their text embeddings. The list stays fixed during a run, so the robot reuses the embeddings across frames. I converted the initial pretrained model to a TensorRT engine without further training and deployed it on the RT‑100.</p>
+<h3>From image coordinates to the <span class="title-tail">robot frame</span></h3>
+<p>Using the camera intrinsics, I back‑projected the image coordinates and depth values for each predicted mask into 3D points in the camera frame. I then applied the camera extrinsics to express obstacle positions in the robot frame.</p>
+</section>
+<nav class="pager" aria-label="Project navigation"><a href="smart-farm-rail.html"><span class="dir quiet">Previous</span>Smart Farm Monitoring Robot</a><a href="../index.html#work">All projects</a><a href="auto-labeling.html"><span class="dir quiet">Next</span>Auto‑Labeling &amp; Data Collection</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

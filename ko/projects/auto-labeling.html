@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-Labeling · 데이터 수집, Jaewoo Choi</title>
+<meta name="description" content="과수원 주행 시나리오와 레이블링 기준을 정하고 영상 분할 모델로 마스크 생성을 자동화했습니다. 검수한 마스크와 캡션으로 RT-100 후속 인식 모델의 학습 데이터를 구성했습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Auto-Labeling · 데이터 수집, Jaewoo Choi">
+<meta property="og:description" content="과수원 주행 시나리오와 레이블링 기준을 정하고 영상 분할 모델로 마스크 생성을 자동화했습니다. 검수한 마스크와 캡션으로 RT-100 후속 인식 모델의 학습 데이터를 구성했습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="목차">
+<a href="../index.html#work">프로젝트</a>
+<a href="../index.html#record">특허와 수상</a>
+<a href="../index.html#experience">경력</a>
+<a href="../index.html#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="../../projects/auto-labeling.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="auto-labeling.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
+<h1>Auto‑Labeling · <span class="title-tail">데이터 수집</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">과수원 주행 영상으로 RT‑100의 두 번째 인식 모델에 쓸 학습 데이터를 만들었습니다. 검수한 마스크에는 객체별 설명을, 이미지에는 장면 전체의 설명을 연결했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">과수원 데이터 수집과 레이블링을 주도했습니다. 특징 증류를 적용해 경량 영상 분할 모델을 개발하고, GPU 기반 마스크 전파와 재추적을 구현했습니다. 백엔드 팀이 모델 서빙과 배포를 완료했고 개발팀이 레이블링 UI를 구현했습니다.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="944" height="528" muted playsinline controls preload="metadata" poster="../../assets/frames/auto-labeling-canvas.jpg" aria-label="과수원 주행 영상에서 물체별 마스크를 다음 프레임으로 전파하는 모습."><source src="../../assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>문제</h2>
+<p>과수원 통로에 상자 두 개가 놓여 있다면 같은 종류라도 각각 다른 마스크가 필요합니다. 주행 중 상자가 잠시 가려졌다가 다시 나타나도 모델은 원래 지정한 상자를 계속 추적해야 합니다.</p>
+</section>
+<section>
+<h2>과수원 선정과 <span class="title-tail">수집 시나리오</span></h2>
+<p>QGIS로 후보지를 추리고 현장에서 통로 폭을 실측해 촬영할 과수원을 골랐습니다. 장애물 인식용으로는 물체가 일부 가려지는 상황을, 주행 가능 영역 인식용으로는 통로에 그림자가 드리우는 상황을 수집 시나리오에 넣었습니다. 팀과 함께 현장에서 주행 영상을 수집하고 레이블링할 장면을 선별했습니다.</p>
+</section>
+<section>
+<h2>객체 분류와 레이블링 기준</h2>
+<p>사람과 상자는 개별 객체로, 비포장 노면과 식생은 영역 단위로 표시하도록 레이블링 가이드를 작성했습니다. 일부가 가려진 물체는 작업자가 대상을 식별할 수 있을 때만 표시하도록 했습니다.</p>
+<p>가이드에는 멀리 있는 숲의 마스크가 가까운 과수까지 덮은 검수 사례가 있습니다. 이 경우 숲의 마스크에서 앞쪽 과수 영역을 제외하도록 했습니다.</p>
+</section>
+<section>
+<h2>Mask Supervision과 Feature Distillation</h2>
+<p>경량 영상 분할 모델(Student)에 프레임별 마스크 지도와 특징 증류를 함께 적용했습니다. 각 프레임의 예측 마스크를 정답과 비교하고, 아래 두 모듈에서 교사 모델(Teacher)의 특징을 재현하도록 Student를 학습시켰습니다.</p>
+<ul>
+<li><strong>Image Encoder</strong>에서는 현재 프레임의 시각 특징을 맞췄습니다.</li>
+<li><strong>Memory Attention</strong>에서는 이전 프레임의 정보까지 반영한 특징을 맞췄습니다.</li>
+</ul>
+<figure class="arch"><img src="../../assets/figures/auto-labeling-overview.svg" width="1280" height="820" alt="프레임별 마스크 지도와 특징 증류, 마스크 전파와 검수, RT‑100 후속 학습 데이터 구성"><figcaption>위쪽은 경량 모델의 학습 방법, 가운데는 마스크 전파와 검수 절차, 아래쪽은 물체와 장면 설명을 학습 데이터에 연결한 방식입니다.
+<a class="figure-view-link" href="../../assets/figures/auto-labeling-overview.svg">그림 크게 보기</a></figcaption></figure>
+</section>
+<section>
+<h2>GPU 기반 Video Mask Propagation</h2>
+<p>작업자가 기준 프레임에서 상자를 클릭하면 제가 구현한 Preview API가 마스크를 반환합니다. 작업자가 경계를 확인하면 추적 모델이 GPU에서 같은 상자를 추적하며 후속 프레임의 마스크를 생성합니다.</p>
+<p>가림 뒤에 마스크가 옆 상자로 옮겨가면 작업자가 해당 프레임에서 원래 상자의 경계를 바로잡습니다. 수정한 마스크를 새 기준으로 삼아 그 프레임부터 다시 전파하도록 구현했습니다. TensorRT 추론과 마스크 후처리도 최적화했습니다.</p>
+</section>
+<section>
+<h2>RT‑100 후속 인식 모델의 학습 데이터</h2>
+<p>검수한 마스크를 COCO 폴리곤 또는 RLE 형식으로 저장했습니다. <a href="language-distilled-segmentation.html">RT‑100의 두 번째 인식 모델</a>을 위해 시각언어모델로 캡션을 생성했습니다.</p>
+<p><strong>Object Caption</strong>은 개별 물체의 마스크에, <strong>Image Caption</strong>은 장면 전체를 담은 원본 이미지에 연결했습니다. 상자가 여러 개 보이는 한 프레임에서도 각 설명이 어느 상자를 가리키는지 마스크로 구분할 수 있습니다.</p>
+</section>
+<nav class="pager" aria-label="프로젝트 탐색"><a href="language-distilled-segmentation.html"><span class="dir quiet">이전</span>RT‑100 자율주행 운반·제초 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="strawberry-cultivation.html"><span class="dir quiet">다음</span>CES 2025 딸기 재배 로봇</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>

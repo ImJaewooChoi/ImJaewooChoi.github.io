@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-Free Assembly, Jaewoo Choi</title>
+<meta name="description" content="I estimated the target 6D tool pose from stored RGB-D data and live 2D images. I am the first inventor listed on Korean patent KR 10-2694987.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CAD-Free Assembly, Jaewoo Choi">
+<meta property="og:description" content="I estimated the target 6D tool pose from stored RGB-D data and live 2D images. I am the first inventor listed on Korean patent KR 10-2694987.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="bar wrap">
+<a class="brand" href="../index.html">Jaewoo Choi</a>
+<nav aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#record">Patent and awards</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="cad-free-assembly.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/cad-free-assembly.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+</div>
+</header>
+
+<main id="content">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, Jan. 2023–May 2024 · Gyeonggi, Korea</p>
+<h1><span class="title-tail">CAD‑Free Assembly</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first‑listed inventor on the patent.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I matched keypoints between a reference RGB‑D image and a live 2D image, then estimated the relative camera pose with PnP. I applied the camera calibration and reference tool pose to compute the target 6D tool pose.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/cad-room.jpg" aria-label="Robot arm with a gripper assembling a part on a fixture, seen by a camera fixed on a stand."><source src="../assets/video/cad-free-assembly.mp4" type="video/mp4"></video></figure>
+<section>
+<h2>Problem</h2>
+<p>The robot needed to assemble parts without CAD models. At run time, the target 6D tool pose had to be estimated from a 2D camera image.</p>
+</section>
+<section>
+<h2>Target pose estimation <span class="title-tail">and patent</span></h2>
+<p>I implemented the steps from matching image keypoints to computing the target pose in robot coordinates. I am the first of 2 inventors on Korean patent KR 10‑2694987. PLAIF holds the patent.</p>
+</section>
+<section>
+<h2>Implementation</h2>
+<ol>
+<li>I matched keypoints from a stored RGB‑D reference image to the live 2D image.</li>
+<li>I used depth from the stored RGB‑D image to recover 3D keypoints. I used PnP with these points and their matching 2D pixels to estimate the pose of the reference frame relative to the current camera.</li>
+<li>I applied the eye‑to‑hand calibration and reference tool pose to compute the target tool pose in the robot base frame.</li>
+</ol>
+</section>
+<section>
+<h2>System diagram</h2>
+<p>I stored the reference RGB‑D data in advance. During assembly, the system needed only a new 2D image to compute the target 6D tool pose.</p>
+<figure class="arch"><img src="../assets/figures/cad-free-system.png" width="2600" height="1040" alt="Matching the live 2D image with the stored RGB-D reference gives PnP the correspondences needed to estimate relative pose. The reference tool pose and camera calibration convert this to the target 6D tool pose."><figcaption><a class="figure-view-link" href="../assets/figures/cad-free-system.png">View full‑size image</a></figcaption></figure>
+</section>
+<nav class="pager" aria-label="Project navigation"><a href="strawberry-cultivation.html"><span class="dir quiet">Previous</span>CES 2025 Strawberry Cultivation Robot</a><a href="../index.html#work">All projects</a><a href="bin-picking.html"><span class="dir quiet">Next</span>CAD‑Based Bin Picking</a></nav>
+</main>
+<script>
+window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {
+  if (event.matches) document.querySelectorAll("video").forEach(function (video) { video.pause(); });
+});
+</script>
+<script>
+document.querySelectorAll("a[data-lang]").forEach(function (a) {
+  a.addEventListener("click", function () {
+    try { localStorage.setItem("lang", a.getAttribute("data-lang")); } catch (e) {}
+  });
+});
+</script>
+</body>
+</html>
