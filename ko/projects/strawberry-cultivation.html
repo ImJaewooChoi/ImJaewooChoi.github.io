@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CES 2025 딸기 재배 로봇, Jaewoo Choi</title>
-<meta name="description" content="동료와 함께 작업별 Diffusion Policy를 학습했습니다. CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 3개 작업을 시연했습니다.">
+<meta name="description" content="작업별 Diffusion Policy를 학습했습니다. CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 3개 작업을 시연했습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CES 2025 딸기 재배 로봇, Jaewoo Choi">
-<meta property="og:description" content="동료와 함께 작업별 Diffusion Policy를 학습했습니다. CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 3개 작업을 시연했습니다.">
+<meta property="og:description" content="작업별 Diffusion Policy를 학습했습니다. CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 3개 작업을 시연했습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
 <h1>CES 2025 딸기 <span class="title-tail">재배 로봇</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 3개 작업을 시연했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">동료와 함께 작업별 Diffusion Policy를 학습했습니다. 저는 시연 영상과 그리퍼 궤적을 동기화해 학습 데이터를 만들었습니다. 팀은 추론 연동과 로봇 측 후처리·제어를 맡았습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 3개 작업을 시연했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">작업별 Diffusion Policy를 학습했습니다. 저는 시연 영상과 그리퍼 궤적을 동기화해 학습 데이터를 만들었습니다. 팀은 추론 연동과 로봇 측 후처리·제어를 맡았습니다.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../../assets/frames/strawberry-booth.jpg" aria-label="CES 2025 부스의 딸기 재배 작업."><source src="../../assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
@@ -63,7 +63,7 @@
 </section>
 <section>
 <h2>Observation–Action Pair와 Diffusion Policy 학습</h2>
-<p>같은 Episode 안에서 각 시점까지의 Wrist Camera RGB와 Robot State를 입력으로 사용했습니다. 그 시점부터 이어지는 TCP Pose와 Gripper Width를 Action Sequence로 묶었습니다. 이 데이터로 동료와 함께 작업별 Diffusion Policy를 학습했습니다.</p>
+<p>같은 Episode 안에서 각 시점까지의 Wrist Camera RGB와 Robot State를 입력으로 사용했습니다. 그 시점부터 이어지는 TCP Pose와 Gripper Width를 Action Sequence로 묶었습니다. 이 데이터로 작업별 Diffusion Policy를 학습했습니다.</p>
 <p>Vision Encoder가 추출한 Visual Feature와 Robot State를 Action Denoising Network의 조건으로 사용했습니다. 추론할 때는 DDIM Scheduler가 네트워크의 예측을 바탕으로 Action Sequence를 단계별로 갱신합니다.</p>
 <figure class="arch"><img src="../../assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Wrist Camera RGB와 Robot State를 Observation Conditioning으로 결합하고 Action Denoising Network·DDIM Scheduler로 Action Sequence를 생성해 로봇 측 후처리와 제어 단계로 전달하는 Diffusion Policy 흐름. 별도 사진은 수집한 시연 Trajectory 예시."><figcaption><a class="figure-view-link" href="../../assets/figures/strawberry-policy.png">그림 크게 보기</a></figcaption></figure>
 </section>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CES 2025 Strawberry Cultivation Robot, Jaewoo Choi</title>
-<meta name="description" content="A colleague and I trained a separate Diffusion Policy for each of the 3 strawberry cultivation tasks the robot demonstrated at CES 2025.">
+<meta name="description" content="I trained a separate Diffusion Policy for each of the 3 strawberry cultivation tasks the robot demonstrated at CES 2025.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CES 2025 Strawberry Cultivation Robot, Jaewoo Choi">
-<meta property="og:description" content="A colleague and I trained a separate Diffusion Policy for each of the 3 strawberry cultivation tasks the robot demonstrated at CES 2025.">
+<meta property="og:description" content="I trained a separate Diffusion Policy for each of the 3 strawberry cultivation tasks the robot demonstrated at CES 2025.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>CES 2025 Strawberry <span class="title-tail">Cultivation Robot</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The robot demonstrated 3 strawberry cultivation tasks at CES 2025. It transplanted seedlings, thinned flowers and removed runners.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">A colleague and I trained a Diffusion Policy for each task. I synchronized video frames with gripper trajectories to prepare training data. Teammates handled inference integration, post‑processing and robot control.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The robot demonstrated 3 strawberry cultivation tasks at CES 2025. It transplanted seedlings, thinned flowers and removed runners.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I trained a Diffusion Policy for each task. I synchronized video frames with gripper trajectories to prepare training data. Teammates handled inference integration, post‑processing and robot control.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../assets/frames/strawberry-booth.jpg" aria-label="Strawberry cultivation at the CES 2025 booth."><source src="../assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
@@ -63,13 +63,13 @@
 </section>
 <section>
 <h2>Observation–action pairs and Diffusion Policy training</h2>
-<p>Within each episode, I paired wrist camera images and robot states through the current frame with a sequence of TCP poses and gripper widths starting at that frame. A colleague and I trained a separate Diffusion Policy for each task using those pairs.</p>
+<p>Within each episode, I paired wrist camera images and robot states through the current frame with a sequence of TCP poses and gripper widths starting at that frame. I trained a separate Diffusion Policy for each task using those pairs.</p>
 <p>The action denoising network uses visual features from the vision encoder and the robot state as conditioning inputs. At inference, the DDIM scheduler uses the network’s predictions to refine the action sequence step by step.</p>
 <figure class="arch"><img src="../assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Diffusion Policy flow combining Wrist Camera RGB and robot state through observation conditioning. An action denoising network and DDIM scheduler produce an action sequence for action post-processing and robot control. The separate image shows a recorded demonstration trajectory."><figcaption><a class="figure-view-link" href="../assets/figures/strawberry-policy.png">View full‑size image</a></figcaption></figure>
 </section>
 <section>
 <h2>CES booth demonstration</h2>
-<p>At the booth, the robot ran a separate policy for each task. My teammates integrated inference with the robot, processed the predicted gripper motions and handled robot control.</p>
+<p>At the booth, the robot ran a separate policy for each task. The team integrated inference with the robot, processed the predicted gripper motions and handled robot control.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><a href="auto-labeling.html"><span class="dir quiet">Previous</span>Auto‑Labeling &amp; Data Collection</a><a href="../index.html#work">All projects</a><a href="cad-free-assembly.html"><span class="dir quiet">Next</span>CAD‑Free Assembly</a></nav>
 </main>
