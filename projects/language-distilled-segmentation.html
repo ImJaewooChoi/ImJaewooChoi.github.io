@@ -54,8 +54,6 @@
 <p>Two boxes in one frame need separate boundaries. The model scores classes by comparing region features with text embeddings. The box head predicts locations and the mask head produces a separate mask for each instance.</p>
 <figure class="arch"><a href="../assets/figures/voca_detection-en.png"><img src="../assets/figures/voca_detection-en.png" width="2924" height="1242" alt="A frozen text encoder supplies class embeddings to a trainable adapter. The adapted embeddings are folded into the classification head for deployment."></a><figcaption>A frozen text encoder supplies class embeddings to a trainable adapter. The adapted embeddings are folded into the classification head for deployment. <a class="figure-view-link" href="../assets/figures/voca_detection-en.png">View full diagram</a></figcaption></figure>
 <p>I fixed the classes for the season and task and folded the precomputed text embeddings into the classifier weights. This removed per-frame text encoding. I converted the model to TensorRT without additional training.</p>
-<figure class="arch"><img src="../assets/figures/open-vocab-initial.png" width="2560" height="1130" alt="Given an orchard image and the class names person and box, the VLM returns separate instance masks for the person and the box."><figcaption>The example shows separate masks for the person and the box in the same frame.
-<a class="figure-view-link" href="../assets/figures/open-vocab-initial.png">View full‑size image</a></figcaption></figure>
 </section>
 <section>
 <h2>3D obstacle localization from instance masks</h2>
@@ -69,6 +67,10 @@
 <p>During training, queries matched to reviewed masks align with object captions. Pooled image features align with image captions. Both paths use precomputed teacher features. The fixed-vocabulary inference graph removes the text encoder and training-only modules and uses cached class vectors.</p>
 <p>The OpenVocabularyHead scores each query against the class vectors. The box head predicts locations. The mask head combines high-resolution image features with each object query to produce an instance mask.</p>
 </section>
+<section>
+  <h2>Text embeddings for fixed-vocabulary inference</h2>
+  <p>I precomputed embeddings for class names and object descriptions with the Student LM. Fixed-vocabulary inference uses the stored class vectors.</p>
+  </section>
 <nav class="pager" aria-label="Project navigation"><a href="smart-farm-rail.html"><span class="dir quiet">Previous</span>Smart Farm Monitoring Robot</a><a href="../index.html#work">All projects</a><a href="auto-labeling.html"><span class="dir quiet">Next</span>Auto‑Labeling &amp; Data Collection</a></nav>
 </main>
 <script>

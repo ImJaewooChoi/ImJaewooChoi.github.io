@@ -82,7 +82,16 @@
 <p>I saved the reviewed instance masks as COCO polygons or RLE masks. I used a VLM to generate two types of captions for <a href="language-distilled-segmentation.html#captioning-voca-detection">captioning_voca_detection, the next RT-100 model</a>.</p>
 <p>I linked each <strong>object caption</strong> to its corresponding mask and each <strong>image caption</strong> to the entire scene. When several boxes appear in a single frame, the masks identify which box each description refers to.</p>
 </section>
-<nav class="pager" aria-label="Project navigation"><a href="language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="../index.html#work">All projects</a><a href="strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>
+<section>
+  <h2>Data collection and review</h2>
+  <p>I collected 759 hours of orchard data, designed 15 driving scenarios, and filmed them myself. Review criteria treated people and boxes as individual objects and unpaved ground as an area. In the US, I filmed tractor driving footage and defined how to distinguish the target windrow from neighboring rows.</p>
+  </section>
+  <section>
+    <h2>Project operation and measurement</h2>
+    <p>I led the video labeling automation project, developed TensorRT inference for the tracking model, and defined target selection, mask correction, and re-tracking. I reviewed annotators' work and submitted data. DART 1008 Quality measured 5.63 FPS and 177.76 ms at 1008×1008 input.</p>
+    <p>In the team's aggregate, the cost per image fell from about 1,500 won to 200 won, a reduction of more than 85%, after video-based labeling was introduced.</p>
+    </section>
+    <nav class="pager" aria-label="Project navigation"><a href="language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="../index.html#work">All projects</a><a href="strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>
 </main>
 <script>
 window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {

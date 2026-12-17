@@ -54,8 +54,6 @@
 <p>같은 장면에 상자가 두 개 있으면 각각의 위치와 경계를 구해야 합니다. 영상의 영역별 특징과 클래스별 텍스트 특징을 비교해 클래스 점수를 계산합니다. Box Head는 위치를, Mask Head는 객체별 경계를 예측합니다.</p>
 <figure class="arch"><a href="../../assets/figures/voca_detection-ko.png"><img src="../../assets/figures/voca_detection-ko.png" width="2924" height="1242" alt="학습 시 Text Encoder는 고정하고 Text Adapter로 클래스 특징을 보정합니다. 배포 시에는 분류 헤드에 이 특징을 결합합니다."></a><figcaption>학습 시 Text Encoder는 고정하고 Text Adapter로 클래스 특징을 보정합니다. 배포 시에는 분류 헤드에 이 특징을 결합합니다. <a class="figure-view-link" href="../../assets/figures/voca_detection-ko.png">구조도 크게 보기</a></figcaption></figure>
 <p>배포 전 계절과 작업에 맞게 탐지 클래스를 고정했습니다. 사전 계산한 Text Embedding을 분류 헤드 가중치에 결합해 프레임마다 텍스트를 인코딩하는 연산을 없앴습니다. 추가 학습 없이 TensorRT로 변환해 탑재했습니다.</p>
-<figure class="arch"><img src="../../assets/figures/open-vocab-initial.png" width="2560" height="1130" alt="과수원 영상과 클래스명 person, box를 입력받은 VLM이 사람과 상자의 Instance Mask를 각각 출력하는 과정."><figcaption>같은 프레임에서 사람과 상자를 각각 구분한 Mask 예시입니다.
-<a class="figure-view-link" href="../../assets/figures/open-vocab-initial.png">그림 크게 보기</a></figcaption></figure>
 </section>
 <section>
 <h2>Mask 기반 장애물 3D Localization</h2>
@@ -68,6 +66,10 @@
 <figure class="arch"><a href="../../assets/figures/captioning_voca_detection-ko.png"><img src="../../assets/figures/captioning_voca_detection-ko.png" width="2924" height="1242" alt="고정한 Visual Encoder에서 얻은 특징을 여러 해상도로 변환합니다. 클래스 특징을 이용해 Query를 선택하고 Decoder에서 객체별 표현을 갱신합니다."></a><figcaption>고정한 Visual Encoder에서 얻은 특징을 여러 해상도로 변환합니다. 클래스 특징을 이용해 Query를 선택하고 Decoder에서 객체별 표현을 갱신합니다. <a class="figure-view-link" href="../../assets/figures/captioning_voca_detection-ko.png">구조도 크게 보기</a></figcaption></figure>
 <p>학습 시 검수한 Mask와 매칭된 Query는 객체 설명과 정렬하고, 영상 전체의 특징은 장면 설명과 정렬합니다. 이때 미리 계산해 둔 Teacher 특징을 사용합니다. 클래스 목록이 고정된 추론 경로에서는 Text Encoder와 학습 전용 모듈을 제거하고 캐시한 클래스 벡터를 사용합니다.</p>
 <p>OpenVocabularyHead는 객체별 Query와 클래스 벡터의 유사도로 점수를 계산합니다. Box Head는 위치를 예측하고, Mask Head는 고해상도 영상 특징과 객체별 Query를 함께 사용해 Instance Mask를 생성합니다.</p>
+</section>
+<section>
+  <h2>고정 어휘 추론을 위한 텍스트 임베딩</h2>
+  <p>Student LM으로 클래스명과 객체 묘사의 임베딩을 미리 계산했습니다. 고정 어휘 추론에서는 저장한 클래스 벡터를 사용합니다.</p>
 </section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="smart-farm-rail.html"><span class="dir quiet">이전</span>Smart Farm 예찰 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="auto-labeling.html"><span class="dir quiet">다음</span>Auto‑Labeling · 데이터 수집</a></nav>
 </main>

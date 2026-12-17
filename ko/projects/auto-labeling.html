@@ -82,7 +82,16 @@
 <p>검수한 Instance Mask를 COCO Polygon 또는 RLE 형식으로 저장했습니다. <a href="language-distilled-segmentation.html#captioning-voca-detection">RT-100 후속 모델인 captioning_voca_detection</a>의 학습 데이터를 구성하기 위해 VLM으로 두 종류의 설명을 생성했습니다.</p>
 <p><strong>Object Caption</strong>은 개별 물체의 마스크에, <strong>Image Caption</strong>은 장면 전체를 담은 원본 이미지에 연결했습니다. 상자가 여러 개 보이는 한 프레임에서도 각 설명이 어느 상자를 가리키는지 마스크로 구분할 수 있습니다.</p>
 </section>
-<nav class="pager" aria-label="프로젝트 탐색"><a href="language-distilled-segmentation.html"><span class="dir quiet">이전</span>RT‑100 자율주행 운반·제초 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="strawberry-cultivation.html"><span class="dir quiet">다음</span>CES 2025 딸기 재배 로봇</a></nav>
+<section>
+  <h2>데이터 수집과 검수</h2>
+  <p>과수원 데이터 759시간을 수집하여 15개 주행 시나리오를 작성하고 직접 촬영했습니다. 사람과 상자는 객체별로, 비포장 노면은 영역별로 표시하는 검수 기준을 적용했습니다. 미국에서는 트랙터 주행 영상을 촬영하고 작업 대상 건초 줄과 인접한 줄을 구분하는 기준을 정했습니다.</p>
+</section>
+<section>
+  <h2>프로젝트 운영과 측정</h2>
+  <p>영상 레이블링 자동화 프로젝트를 이끌어 추적 모델의 TensorRT 추론을 개발하고 대상 지정, Mask 수정, Re-tracking 기능을 정의했습니다. 작업자와 제출 데이터를 검수했습니다. DART 1008 Quality 측정은 1008×1008 입력에서 5.63 FPS, 177.76ms였습니다.</p>
+  <p>팀 집계에서 영상 기반 레이블링 도입 뒤 이미지 한 장당 작업비는 약 1,500원에서 약 200원으로 85% 이상 줄었습니다.</p>
+  </section>
+  <nav class="pager" aria-label="프로젝트 탐색"><a href="language-distilled-segmentation.html"><span class="dir quiet">이전</span>RT‑100 자율주행 운반·제초 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="strawberry-cultivation.html"><span class="dir quiet">다음</span>CES 2025 딸기 재배 로봇</a></nav>
 </main>
 <script>
 window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {

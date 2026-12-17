@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
 <h1>Smart Farm 예찰 로봇</h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">RGB 영상에서 보이는 레일의 특징과 픽셀별 확률을 활용해 작물에 가려진 구간까지 Amodal Mask와 Centerline을 예측했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">레일이 보이는 구간은 Stereo Depth로, 가림 구간은 Ray–Plane Intersection으로 복원했습니다. 촬영 시각의 Odometry로 단계별 Docking Pose를 odom 좌표계로 변환해 제어 모듈에 전달했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">RGB 영상에서 보이는 레일의 특징과 픽셀별 확률을 활용해 작물에 가려진 구간까지 Amodal Mask와 Centerline을 예측했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">예측 중심선의 보이는 구간은 Stereo Depth로, 가림 구간은 Ray–Plane Intersection으로 복원했습니다. 복원된 중심선으로 도킹 전 정렬 위치와 방향을 추정하고, 촬영 시각의 Odometry로 단계별 Docking Pose를 odom 좌표계로 변환해 제어 모듈에 전달했습니다.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../../assets/frames/smart-farm-drive.jpg" aria-label="온실 레일을 따라 주행하는 예찰 로봇."><source src="../../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>
@@ -55,6 +55,7 @@
 </section>
 <section>
 <h2>Stereo Depth와 3D Centerline</h2>
+<p>예측한 레일 중심선을 3D로 복원해 도킹 전 정렬 위치와 방향을 추정했습니다.</p>
 <p>레일이 보이는 구간은 Stereo Depth로 복원했습니다. 레일을 제외한 바닥의 Point Cloud에 RANSAC을 적용해 바닥 평면을 구하고, 이 평면을 기준으로 파이프 높이를 추정했습니다.</p>
 <p>가려진 구간은 픽셀에서 뻗은 Camera Ray와 파이프 높이에 둔 가상 평면의 교점으로 복원했습니다. 레일을 피팅할 때는 이렇게 추정한 점에 실측한 점보다 낮은 가중치를 부여했습니다.</p>
 </section>

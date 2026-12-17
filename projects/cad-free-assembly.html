@@ -65,6 +65,10 @@
 <p>I stored the reference RGB‑D data in advance. During assembly, the system needed only a new 2D image to compute the target 6D tool pose.</p>
 <figure class="arch"><img src="../assets/figures/cad-free-system.png" width="2600" height="1040" alt="Matching the live 2D image with the stored RGB-D reference gives PnP the correspondences needed to estimate relative pose. The reference tool pose and camera calibration convert this to the target 6D tool pose."><figcaption><a class="figure-view-link" href="../assets/figures/cad-free-system.png">View full‑size image</a></figcaption></figure>
 </section>
+<section>
+  <h2>Reference capture and calibration</h2>
+  <p>The reference object and scene RGB-D were captured with Zivid alongside the taught tool pose; target RGB came from RealSense. Eye-to-hand calibration paired ArUco board and tool poses at multiple robot positions to obtain the camera-to-base transform.</p>
+  </section>
 <nav class="pager" aria-label="Project navigation"><a href="strawberry-cultivation.html"><span class="dir quiet">Previous</span>CES 2025 Strawberry Cultivation Robot</a><a href="../index.html#work">All projects</a><a href="bin-picking.html"><span class="dir quiet">Next</span>CAD‑Based Bin Picking</a></nav>
 </main>
 <script>

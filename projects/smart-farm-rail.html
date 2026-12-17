@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>Smart Farm Monitoring Robot</h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">I reconstructed visible sections with stereo depth and occluded sections with ray–plane intersections. I used capture-time odometry to transform docking targets into the odom frame and sent them to the controller.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">I reconstructed the visible sections of the predicted centerline with stereo depth and occluded sections with ray–plane intersections. I used the reconstructed centerline to estimate the alignment position and heading before docking. I used capture-time odometry to transform docking targets into the odom frame and sent them to the controller.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../assets/frames/smart-farm-drive.jpg" aria-label="A robot on greenhouse rails."><source src="../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>
@@ -55,6 +55,7 @@
 </section>
 <section>
 <h2>Reconstructing the 3D centerline</h2>
+<p>I reconstructed the predicted rail centerline in 3D to estimate the alignment position and heading before docking.</p>
 <p>I used stereo depth to reconstruct visible sections. I fitted a local floor plane with RANSAC using points outside the rails and estimated the height of the visible pipes above it.</p>
 <p>For hidden sections, I intersected camera rays with a plane at the estimated pipe height. I gave these inferred points less weight than measured points when fitting the rails.</p>
 </section>

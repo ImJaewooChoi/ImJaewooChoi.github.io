@@ -65,6 +65,10 @@
 <p>기준 RGB‑D는 미리 저장했습니다. 조립 중에는 2D 영상만 새로 받아 6D Tool Pose를 계산했습니다.</p>
 <figure class="arch"><img src="../../assets/figures/cad-free-system.png" width="2600" height="1040" alt="저장한 RGB-D와 현재 2D 영상의 특징점을 매칭하고 PnP로 상대 자세를 구합니다. 기준 Tool Pose와 카메라 보정값을 적용해 목표 6D Tool Pose를 계산합니다."><figcaption><a class="figure-view-link" href="../../assets/figures/cad-free-system.png">그림 크게 보기</a></figcaption></figure>
 </section>
+<section>
+  <h2>기준 촬영과 보정</h2>
+  <p>기준 물체와 장면의 RGB-D를 Zivid로 촬영하고 티칭한 Tool Pose를 함께 기록했습니다. 타깃 RGB는 RealSense에서 받았습니다. 여러 로봇 자세에서 ArUco Board Pose와 Tool Pose를 짝지어 Eye-to-Hand 보정으로 카메라에서 Robot Base로의 변환을 구했습니다.</p>
+</section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="strawberry-cultivation.html"><span class="dir quiet">이전</span>CES 2025 딸기 재배 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="bin-picking.html"><span class="dir quiet">다음</span>CAD‑Based Bin Picking</a></nav>
 </main>
 <script>
