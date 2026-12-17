@@ -79,7 +79,7 @@
 </section>
 <section>
 <h2>Training data for the second RT‑100 perception model</h2>
-<p>I saved reviewed masks as COCO polygons or RLE masks. I then used a vision‑language model to generate captions for the <a href="language-distilled-segmentation.html">second RT‑100 perception model</a>.</p>
+<p>I saved the reviewed instance masks as COCO polygons or RLE masks. I used a VLM to generate two types of captions for <a href="language-distilled-segmentation.html#captioning-voca-detection">captioning_voca_detection, the next RT-100 model</a>.</p>
 <p>I linked each <strong>object caption</strong> to its corresponding mask and each <strong>image caption</strong> to the entire scene. When several boxes appear in a single frame, the masks identify which box each description refers to.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><a href="language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="../index.html#work">All projects</a><a href="strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>

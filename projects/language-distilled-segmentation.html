@@ -18,6 +18,7 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 
 <link rel="stylesheet" href="../assets/css/site.css">
+<style>.page main h2,.page .kv-v,.page main section p{overflow-wrap:anywhere}.page .arch img{height:auto;max-width:100%}</style>
 </head>
 
 <body class="page">
@@ -40,7 +41,7 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>RT‑100 Autonomous Transport &amp; <span class="title-tail">Weeding Robot</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed the obstacle perception model on the production RT-100 and mapped each obstacle’s position and footprint onto the navigation occupancy grid.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I designed an open-vocabulary VLM and pretrained it on general-purpose data and orchard images. I deployed V1 with TensorRT and prepared V2 training data by pairing captions with individual masks and full images.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed the obstacle perception model on the production RT-100 and mapped each obstacle’s position and footprint onto the navigation occupancy grid.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I pretrained voca_detection on orchard images and general-purpose data, converted it to TensorRT and deployed it on the production RT-100. For the follow-up model, captioning_voca_detection, I paired captions with individual masks and full images.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/rt100-field.jpg" aria-label="RT-100 weeding and transport robots driving in a field. Footage from the Daedong TV YouTube channel."><source src="../assets/video/rt100.mp4" type="video/mp4"></video></figure>
@@ -49,27 +50,24 @@
 <p>In unstructured orchards, off-road driving conditions changed with the weather and season. The robot had to recognize a range of obstacles, including objects left behind by farm workers.</p>
 </section>
 <section>
-<h2>V1 · Detecting objects from text prompts</h2>
-<p>Two boxes in the same lane share a class but need separate boundaries. I aligned region-level visual features and class text embeddings in a shared space for text-prompted object detection and instance segmentation. I pretrained the model on general-purpose data and orchard images to cover obstacles that vary by season and task.</p>
-<figure class="rt-flow"><figcaption>Aligning image and text features</figcaption><ol><li>RGB Image</li><li>Visual Encoder</li><li>Region Features</li></ol><ol><li>Class Prompt</li><li>Text Encoder</li><li>Text Embeddings</li></ol><ol><li>Region + Text Features</li><li>Feature Alignment</li><li>Detection + Masks</li></ol></figure>
+<h2>voca_detection · Object detection and instance segmentation</h2>
+<p>Two boxes in one frame need separate boundaries. The model scores classes by comparing region features with text embeddings. The box head predicts locations and the mask head produces a separate mask for each instance.</p>
+<figure class="arch"><a href="../assets/figures/voca_detection-en.png"><img src="../assets/figures/voca_detection-en.png" width="2924" height="1242" alt="A frozen text encoder supplies class embeddings to a trainable adapter. The adapted embeddings are folded into the classification head for deployment."></a><figcaption>A frozen text encoder supplies class embeddings to a trainable adapter. The adapted embeddings are folded into the classification head for deployment. <a class="figure-view-link" href="../assets/figures/voca_detection-en.png">View full diagram</a></figcaption></figure>
+<p>I fixed the classes for the season and task and folded the precomputed text embeddings into the classifier weights. This removed per-frame text encoding. I converted the model to TensorRT without additional training.</p>
 <figure class="arch"><img src="../assets/figures/open-vocab-initial.png" width="2560" height="1130" alt="Given an orchard image and the class names person and box, the VLM returns separate instance masks for the person and the box."><figcaption>The example shows separate masks for the person and the box in the same frame.
 <a class="figure-view-link" href="../assets/figures/open-vocab-initial.png">View full‑size image</a></figcaption></figure>
 </section>
 <section>
-<h2>V1 · Deployment on the production RT-100</h2>
-<p>Before deployment, I fixed the target classes for the season and task. I folded precomputed text embeddings into the classification head weights so the robot could skip text encoding on each frame. I converted the model to TensorRT without further training and deployed it on the RT-100.</p>
-<figure class="rt-flow"><figcaption>Preparing the model for deployment</figcaption><ol><li>Fixed Classes</li><li>Text Embeddings</li><li>Classifier Weights</li><li>TensorRT</li></ol></figure>
+<h2>3D obstacle localization from instance masks</h2>
+<p>I unprojected valid depth samples inside each predicted mask into a 3D point cloud using camera intrinsics. I transformed the points into the robot frame and voxelized them to map obstacle positions and footprints onto the navigation occupancy grid.</p>
+<p><strong>Masked Depth → Unprojection → Voxelization → Occupancy Grid</strong></p>
 </section>
 <section>
-<h2>V1 · From instance masks to the navigation map</h2>
-<p>I selected valid depth samples inside each predicted instance mask. Using camera intrinsics, I unprojected the pixels and their depth values into a 3D point cloud. I transformed the points into the robot frame and voxelized them to map obstacle positions and occupied areas onto the navigation occupancy grid.</p>
-<figure class="rt-flow"><figcaption>3D obstacle localization</figcaption><ol><li>Masked Depth</li><li>Unprojection</li><li>Voxelization</li><li>Occupancy Grid</li></ol></figure>
-</section>
-<section>
-<h2>V2 · Object and image alignment during training</h2>
-<p>I prepared three kinds of text for V2. “Box” names the class. “An orange plastic box” describes a specific instance and is paired with its reviewed mask. An image caption describing a person pulling the box belongs to the entire frame.</p>
-<figure class="rt-flow"><figcaption>Visual features and their training targets</figcaption><ol class="rt-pair"><li>Object Query</li><li>Category Name</li><li>Classification</li></ol><ol class="rt-pair"><li>Matched Query</li><li>Object Caption</li><li>Object Alignment</li></ol><ol class="rt-pair"><li>Pooled Features</li><li>Image Caption</li><li>Image Alignment</li></ol></figure>
-<p>At the object level, the query matched to a reviewed mask aligns with its object caption. At the image level, pooled visual features align with teacher features derived from the image caption.</p>
+<h2 id="captioning-voca-detection">captioning_voca_detection · Instance segmentation with object and image captions</h2>
+<p>I paired object captions with reviewed instance masks and image captions with full frames. “An orange box” describes one object, while “A person pulling a box” describes the scene.</p>
+<figure class="arch"><a href="../assets/figures/captioning_voca_detection-en.png"><img src="../assets/figures/captioning_voca_detection-en.png" width="2924" height="1242" alt="A frozen visual encoder feeds a multi-scale projector. Class features guide query selection, and the decoder refines the selected queries."></a><figcaption>A frozen visual encoder feeds a multi-scale projector. Class features guide query selection, and the decoder refines the selected queries. <a class="figure-view-link" href="../assets/figures/captioning_voca_detection-en.png">View full diagram</a></figcaption></figure>
+<p>During training, queries matched to reviewed masks align with object captions. Pooled image features align with image captions. Both paths use precomputed teacher features. The fixed-vocabulary inference graph removes the text encoder and training-only modules and uses cached class vectors.</p>
+<p>The OpenVocabularyHead scores each query against the class vectors. The box head predicts locations. The mask head combines high-resolution image features with each object query to produce an instance mask.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><a href="smart-farm-rail.html"><span class="dir quiet">Previous</span>Smart Farm Monitoring Robot</a><a href="../index.html#work">All projects</a><a href="auto-labeling.html"><span class="dir quiet">Next</span>Auto‑Labeling &amp; Data Collection</a></nav>
 </main>
