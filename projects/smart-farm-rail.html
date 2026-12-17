@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Farm Monitoring Robot, Jaewoo Choi</title>
-<meta name="description" content="I used RGB images and stereo depth to reconstruct rails hidden by foliage and sent docking poses to the controller.">
+<meta name="description" content="I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Smart Farm Monitoring Robot, Jaewoo Choi">
-<meta property="og:description" content="I used RGB images and stereo depth to reconstruct rails hidden by foliage and sent docking poses to the controller.">
+<meta property="og:description" content="I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>Smart Farm Monitoring Robot</h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v"><strong>Amodal rail segmentation</strong> I predicted visible and full rail masks and centerlines from RGB images to recover sections hidden by foliage.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v"><strong>3D docking pose estimation</strong> I used the rail entrance and heading to compute target poses for each docking stage and sent them to the controller.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">I reconstructed visible sections with stereo depth and occluded sections with ray–plane intersections. I used capture-time odometry to transform docking targets into the odom frame and sent them to the controller.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../assets/frames/smart-farm-drive.jpg" aria-label="A robot on greenhouse rails."><source src="../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>

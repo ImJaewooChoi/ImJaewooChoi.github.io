@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Farm 예찰 로봇, Jaewoo Choi</title>
-<meta name="description" content="온실 RGB 영상과 Stereo Depth로 작물에 가려진 레일을 복원하고 Docking Pose를 제어 모듈에 전달했습니다.">
+<meta name="description" content="RGB 영상에서 보이는 레일의 특징과 픽셀별 확률을 활용해 작물에 가려진 구간까지 Amodal Mask와 Centerline을 예측했습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Smart Farm 예찰 로봇, Jaewoo Choi">
-<meta property="og:description" content="온실 RGB 영상과 Stereo Depth로 작물에 가려진 레일을 복원하고 Docking Pose를 제어 모듈에 전달했습니다.">
+<meta property="og:description" content="RGB 영상에서 보이는 레일의 특징과 픽셀별 확률을 활용해 작물에 가려진 구간까지 Amodal Mask와 Centerline을 예측했습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
 <h1>Smart Farm 예찰 로봇</h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v"><strong>Amodal Rail Segmentation</strong> RGB 영상에서 Visible Mask, Amodal Mask, Centerline을 예측해 작물에 가려진 레일까지 복원했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v"><strong>3D Docking Pose 추정</strong> 복원한 레일의 입구와 방향을 기준으로 단계별 목표 Pose를 계산해 제어 모듈에 전달했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">RGB 영상에서 보이는 레일의 특징과 픽셀별 확률을 활용해 작물에 가려진 구간까지 Amodal Mask와 Centerline을 예측했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">레일이 보이는 구간은 Stereo Depth로, 가림 구간은 Ray–Plane Intersection으로 복원했습니다. 촬영 시각의 Odometry로 단계별 Docking Pose를 odom 좌표계로 변환해 제어 모듈에 전달했습니다.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../../assets/frames/smart-farm-drive.jpg" aria-label="온실 레일을 따라 주행하는 예찰 로봇."><source src="../../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>

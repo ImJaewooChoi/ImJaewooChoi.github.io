@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto-Labeling &amp; Data Collection, Jaewoo Choi</title>
-<meta name="description" content="I designed orchard driving scenarios, wrote annotation guidelines and automated video mask generation. I paired reviewed masks with captions to prepare training data for the second RT-100 perception model.">
+<meta name="description" content="I designed 15 orchard driving scenarios and recorded footage in the field. In the US, I recorded tractor runs and defined how to distinguish the target windrow from neighboring rows.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Auto-Labeling &amp; Data Collection, Jaewoo Choi">
-<meta property="og:description" content="I designed orchard driving scenarios, wrote annotation guidelines and automated video mask generation. I paired reviewed masks with captions to prepare training data for the second RT-100 perception model.">
+<meta property="og:description" content="I designed 15 orchard driving scenarios and recorded footage in the field. In the US, I recorded tractor runs and defined how to distinguish the target windrow from neighboring rows.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
@@ -40,7 +40,7 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>Auto‑Labeling &amp; <span class="title-tail">Data Collection</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I built a training dataset for the second RT‑100 perception model from orchard driving footage. I paired each object description with its reviewed mask and each scene description with the full image.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I led orchard data collection and annotation. I developed a lightweight video segmentation model using feature distillation and implemented GPU‑based mask propagation. Tracking resumes from the frame an annotator corrects. The backend team deployed the segmentation model and handled serving. The development team built the annotation UI.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I designed 15 orchard driving scenarios and recorded footage in the field. In the US, I recorded tractor runs and defined how to distinguish the target windrow from neighboring rows.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I led orchard data collection and labeling. I trained a lightweight video segmentation model using feature distillation and implemented GPU mask propagation that restarts at the corrected frame.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="944" height="528" muted playsinline controls preload="metadata" poster="../assets/frames/auto-labeling-canvas.jpg" aria-label="Object masks propagated across successive frames of orchard footage."><source src="../assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
@@ -50,7 +50,11 @@
 </section>
 <section>
 <h2>Orchard selection and <span class="title-tail">driving scenarios</span></h2>
-<p>I shortlisted orchards in QGIS and measured lane widths on site. I wrote driving scenarios that included partially hidden objects for obstacle detection and shaded lanes for drivable area segmentation. I collected driving footage and selected scenes for annotation.</p>
+<p>I shortlisted orchards in QGIS and measured lane widths on site. I designed 15 scenarios around season, weather, time of day and obstacle type. I filmed chairs and tables left in the lane, fertilizer sacks, reflective sheets used at harvest and shaded sections.</p>
+</section>
+<section>
+<h2>Tractor windrow data collection in North America</h2>
+<p>I collected forward-facing tractor footage in the US and defined how to distinguish the target windrow from adjacent rows of hay in the same frame.</p>
 </section>
 <section>
 <h2>Object classes and annotation guidelines</h2>
@@ -71,6 +75,7 @@
 <h2>GPU‑based video mask propagation</h2>
 <p>When an annotator clicks a box in a reference frame, the preview API I built returns its mask. Once the annotator confirms the boundary, the tracker follows the box on the GPU and generates masks for subsequent frames.</p>
 <p>If the mask shifts to a neighboring box after an occlusion, the annotator corrects the boundary of the original box. I made propagation restart from that frame using the corrected mask as the new reference. I also optimized TensorRT inference and mask post‑processing.</p>
+<p>The backend team deployed and served the model. The development team built the annotation UI.</p>
 </section>
 <section>
 <h2>Training data for the second RT‑100 perception model</h2>

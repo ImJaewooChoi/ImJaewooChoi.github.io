@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAD-Based Bin Picking, Jaewoo Choi</title>
-<meta name="description" content="부품별 Point Cloud에 PCA와 ICP로 CAD Template을 정합해 6D Pick Pose를 추정했습니다.">
+<meta name="description" content="부품별 pointcloud에 PCA와 ICP로 CAD Template을 정합해 6D Pick Pose를 추정했습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CAD-Based Bin Picking, Jaewoo Choi">
-<meta property="og:description" content="부품별 Point Cloud에 PCA와 ICP로 CAD Template을 정합해 6D Pick Pose를 추정했습니다.">
+<meta property="og:description" content="부품별 pointcloud에 PCA와 ICP로 CAD Template을 정합해 6D Pick Pose를 추정했습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
@@ -40,26 +40,26 @@
 <p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 5월 · 경기도</p>
 <h1>CAD‑Based <span class="title-tail">Bin Picking</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">용기에 겹쳐 쌓인 부품마다 집을 위치와 방향을 추정했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">마스크로 부품별 Point Cloud를 분리하고 카메라에 보이는 CAD 표면을 PCA로 초기 정렬한 뒤 ICP로 정합했습니다. 정합도와 오차(Inlier RMSE)를 함께 확인해 6D 집기 자세 후보를 선별했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">용기에 겹쳐 쌓인 부품마다 집을 위치와 방향을 추정했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">마스크로 부품별 pointcloud를 분리하고 카메라에 보이는 CAD 표면을 PCA로 초기 정렬한 뒤 ICP로 정합했습니다. 정합도와 오차(Inlier RMSE)를 함께 확인해 6D Pick Pose 후보를 선별했습니다.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../../assets/frames/bin-arm.jpg" aria-label="CAD-Based Bin Picking을 수행하는 협동로봇 팔."><source src="../../assets/video/bin-picking.mp4" type="video/mp4"></video></figure>
 <section>
 <h2>문제</h2>
-<p>용기에 쌓인 부품은 표면 일부만 보이고 같은 종류라도 놓인 방향이 다릅니다. 각 부품의 보이는 부분을 기준으로 집기 자세를 구해야 했습니다.</p>
+<p>용기에 쌓인 부품은 표면 일부만 보이고 같은 종류라도 놓인 방향이 다릅니다. 각 부품의 보이는 부분을 기준으로 6D Pick Pose를 구해야 했습니다.</p>
 </section>
 <section>
 <h2>구현</h2>
 <ol>
-<li>Instance Segmentation Mask 안의 점을 추출해 객체별 Point Cloud를 구성했습니다.</li>
-<li>CAD에 정의한 Pick Pose마다 Visible‑Surface Template을 만들고 PCA로 관측 Point Cloud에 초기 정렬한 뒤 ICP로 정합했습니다.</li>
-<li>선별한 6D 집기 자세를 Eye‑to‑Hand 보정값으로 로봇 기준 좌표계로 변환했습니다.</li>
+<li>Instance Segmentation Mask 안의 점을 추출해 객체별 pointcloud를 구성했습니다.</li>
+<li>CAD에 정의한 Pick Pose마다 Visible‑Surface Template을 만들고 PCA로 관측 pointcloud에 초기 정렬한 뒤 ICP로 정합했습니다.</li>
+<li>선별한 6D Pick Pose를 Eye‑to‑Hand 보정값으로 로봇 기준 좌표계로 변환했습니다.</li>
 </ol>
 </section>
 <section>
 <h2>시스템 구성도</h2>
 <p>표면의 일부만 맞아도 정합 오차는 작을 수 있습니다. 그래서 정합도와 Inlier RMSE를 함께 검사한 뒤 두 기준을 모두 통과한 자세만 로봇 기준 좌표계로 변환했습니다.</p>
-<figure class="arch"><img src="../../assets/figures/bin-picking-system.png" width="2640" height="1320" alt="Instance Mask로 Point Cloud를 분리하고 CAD Visible-Surface Template에 PCA 초기 정렬·ICP를 적용한 뒤 Fit·Error 기준을 통과한 Pose를 Robot Base Frame으로 변환하는 흐름."><figcaption>Instance Segmentation 모델을 학습하고 CAD Template 기반 Pose Estimation을 구현했습니다.
+<figure class="arch"><img src="../../assets/figures/bin-picking-system.png" width="2640" height="1320" alt="Instance Mask로 pointcloud를 분리하고 CAD Visible-Surface Template에 PCA 초기 정렬·ICP를 적용한 뒤 Fit·Error 기준을 통과한 Pose를 Robot Base Frame으로 변환하는 흐름."><figcaption>Instance Segmentation 모델을 학습하고 CAD Template 기반 Pose Estimation을 구현했습니다.
 <a class="figure-view-link" href="../../assets/figures/bin-picking-system.png">그림 크게 보기</a></figcaption></figure>
 </section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="cad-free-assembly.html"><span class="dir quiet">이전</span>CAD‑Free Assembly</a><a href="../index.html#work">전체 프로젝트</a><a href="ros-6d-vision.html"><span class="dir quiet">다음</span>Eye‑to‑Hand Calibration 자동화</a></nav>

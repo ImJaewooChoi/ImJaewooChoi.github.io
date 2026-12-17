@@ -781,3 +781,17 @@ html[lang="ko"] h1 {
     scroll-behavior: auto;
   }
 }
+
+/* RT-100 training and inference diagrams */
+.page .rt-flow {margin:1.6rem 0 2rem;padding:1.1rem 0;border-block:1px solid var(--line)}
+.page .rt-flow figcaption {margin:0 0 .9rem;color:var(--ink);font-weight:600}
+.page .rt-flow ol {display:flex;gap:1.6rem;margin:.48rem 0 0;padding:0;list-style:none}
+.page .rt-flow ol li {position:relative;flex:1 1 0;display:grid;place-items:center;min-width:0;padding:.75rem .2rem;margin:0;background:#f1f4f5;color:#253641;font:600 .9rem/1.35 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}
+.page .rt-flow li:last-child {background:#e4f2f1;color:#155d61}
+.page .rt-flow li+li::before {content:"→";position:absolute;left:-1.6rem;width:1.6rem;color:#546971}
+@media(max-width:620px){
+ .page .rt-flow ol {flex-direction:column;gap:1.3rem;margin-block:1rem}
+ .page .rt-flow ol li {padding:.5rem}
+ .page .rt-flow li+li::before {content:"↓";left:calc(50% - .8rem);top:-1.3rem}
+}
+.page .rt-flow .rt-pair li:nth-child(2)::before {content:"+"}
