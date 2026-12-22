@@ -43,7 +43,7 @@
 <div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">작물에 가려진 레일의 3D Centerline을 복원하고 도킹 단계별 목표 Pose를 odom 좌표계로 변환해 제어 모듈에 전달했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">Visible Mask, Amodal Mask, Centerline을 예측하는 모델을 개발했습니다. 레일이 보이는 구간은 Stereo Depth로, 가려진 구간은 Ray–Plane Intersection으로 복원했습니다.</p></div></div>
 </div>
 </header>
-<figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../../assets/frames/smart-farm-drive.jpg" aria-label="온실 레일을 따라 주행하는 예찰 로봇."><source src="../../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>
+<figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../../assets/frames/smart-farm-drive.jpg?v=rail02" aria-label="온실 레일을 따라 주행하는 예찰 로봇."><source src="../../assets/video/smart-farm-drive.mp4?v=rail02" type="video/mp4"></video></figure>
 <section>
 <h2>잎이 레일을 가리면 깊이도 달라집니다</h2>
 <p>온실 예찰 로봇이 난방 파이프 레일에 진입하려면 레일 입구와 진행 방향을 알아야 합니다. 잎이 레일을 가리면 그 픽셀의 Stereo Depth는 잎까지의 거리를 나타냅니다. 이 값을 그대로 역투영하면 레일의 3D Centerline이 잎 쪽으로 휘어집니다.</p>
