@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">From wrist RGB to robot actions</title>
+  <desc id="desc">Training and inference use the same three inputs. Training uses precomputed depth. The robot estimates depth for each new frame.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #152c3a; }
+    .lane { font-size: 21px; font-weight: 700; letter-spacing: .8px; fill: #00695f; }
+    .main { font-size: 25px; font-weight: 700; }
+    .sub { font-size: 22px; fill: #405564; }
+    .flow { stroke: #14766e; stroke-width: 3; stroke-linejoin: round; fill: none; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M2 2L10 6L2 10" fill="none" stroke="#14766e" stroke-width="1.8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="580" fill="#fff"/>
+  <rect x="16" y="16" width="1168" height="203" fill="#eff7f6" rx="15"/>
+  <text class="lane" x="46" y="57" text-anchor="start">DEPTH PRO   /   MONOCULAR DEPTH ESTIMATION</text>
+  <rect x="48.5" y="87" width="505" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="301" y="127" text-anchor="middle">Training episodes</text>
+  <text class="sub" x="301" y="160" text-anchor="middle">Depth maps computed in advance</text>
+  <rect x="646.5" y="87" width="505" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="899" y="127" text-anchor="middle">Robot operation</text>
+  <text class="sub" x="899" y="160" text-anchor="middle">Depth estimated for each incoming frame</text>
+  <rect x="16" y="275" width="1168" height="289" fill="#f4f6f8" rx="15"/>
+  <text class="lane" x="450" y="316" text-anchor="start">TASK-SPECIFIC DIFFUSION POLICY</text>
+  <path class="flow" d="M899 185V246H301V185"/>
+  <path class="flow" marker-end="url(#arrow)" d="M301 246H240V350"/>
+  <circle cx="301" cy="246" r="5" fill="#14766e"/>
+  <rect x="46" y="355" width="352" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="222" y="395" text-anchor="middle">Observation</text>
+  <text class="sub" x="222" y="428" text-anchor="middle">Wrist RGB, depth, robot state</text>
+  <rect x="464" y="355" width="260" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="594" y="395" text-anchor="middle">Diffusion policy</text>
+  <text class="sub" x="594" y="428" text-anchor="middle">One policy per task</text>
+  <rect x="788" y="355" width="364" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="970" y="395" text-anchor="middle">Action sequence</text>
+  <text class="sub" x="970" y="428" text-anchor="middle">TCP poses and gripper widths</text>
+  <path class="flow" marker-end="url(#arrow)" d="M398 404H458"/>
+  <path class="flow" marker-end="url(#arrow)" d="M724 404H782"/>
+  <path class="flow" marker-end="url(#arrow)" d="M970 453V507H789"/>
+  <text class="main" x="758" y="515" text-anchor="end">Robot-side post-processing and control</text>
+</svg>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RT-100 Autonomous Transport &amp; Weeding Robot, Jaewoo Choi</title>
-<meta name="description" content="I deployed the obstacle perception model on the production RT-100 and mapped each obstacle’s position and footprint onto the navigation occupancy grid.">
+<meta name="description" content="I deployed the obstacle perception model on the production RT-100. Daedong has manufactured at least 300 RT-100 units.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="RT-100 Autonomous Transport &amp; Weeding Robot, Jaewoo Choi">
-<meta property="og:description" content="I deployed the obstacle perception model on the production RT-100 and mapped each obstacle’s position and footprint onto the navigation occupancy grid.">
+<meta property="og:description" content="I deployed the obstacle perception model on the production RT-100. Daedong has manufactured at least 300 RT-100 units.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
@@ -41,36 +41,28 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>RT‑100 Autonomous Transport &amp; <span class="title-tail">Weeding Robot</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed the obstacle perception model on the production RT-100 and mapped each obstacle’s position and footprint onto the navigation occupancy grid.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I pretrained voca_detection on orchard images and general-purpose data, converted it to TensorRT and deployed it on the production RT-100. For the follow-up model, captioning_voca_detection, I paired captions with individual masks and full images.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed the obstacle perception model on the production RT-100. Daedong has manufactured at least 300 RT-100 units.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I designed an open-vocabulary vision-language model, pretrained it on general and orchard imagery and converted it to TensorRT. I used instance masks and depth to map obstacle positions and footprints onto the navigation occupancy grid.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/rt100-field.jpg" aria-label="RT-100 weeding and transport robots driving in a field. Footage from the Daedong TV YouTube channel."><source src="../assets/video/rt100.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>Problem</h2>
-<p>In unstructured orchards, off-road driving conditions changed with the weather and season. The robot had to recognize a range of obstacles, including objects left behind by farm workers.</p>
+<h2>Obstacle detection on the production robot</h2>
+<p>The obstacles in an orchard lane change with the season and the work underway. A robot may encounter harvest crates, fertilizer sacks or a chair left in its path. Even when several crates share a class name, each needs a separate location and boundary.</p>
+<p>I aligned visual features from image regions with class text embeddings in a common feature space. Text prompts specify the target classes. A box head predicts locations and a mask head outlines individual objects.</p>
+<figure class="arch"><a href="../assets/figures/voca_detection-en.png"><img src="../assets/figures/voca_detection-en.png" width="2924" height="1242" alt="A frozen text encoder supplies embeddings to a trainable adapter. The classification head incorporates the adapted class vectors for deployment."></a><figcaption><a class="figure-view-link" href="../assets/figures/voca_detection-en.png">View full diagram</a></figcaption></figure>
+<p>I fixed the detection classes for the task before deployment and folded precomputed text embeddings into the classification head weights. The robot could then skip text encoding during operation. I converted the model to TensorRT without additional training.</p>
 </section>
 <section>
-<h2>voca_detection · Object detection and instance segmentation</h2>
-<p>Two boxes in one frame need separate boundaries. The model scores classes by comparing region features with text embeddings. The box head predicts locations and the mask head produces a separate mask for each instance.</p>
-<figure class="arch"><a href="../assets/figures/voca_detection-en.png"><img src="../assets/figures/voca_detection-en.png" width="2924" height="1242" alt="A frozen text encoder supplies class embeddings to a trainable adapter. The adapted embeddings are folded into the classification head for deployment."></a><figcaption>A frozen text encoder supplies class embeddings to a trainable adapter. The adapted embeddings are folded into the classification head for deployment. <a class="figure-view-link" href="../assets/figures/voca_detection-en.png">View full diagram</a></figcaption></figure>
-<p>I fixed the classes for the season and task and folded the precomputed text embeddings into the classifier weights. This removed per-frame text encoding. I converted the model to TensorRT without additional training.</p>
+<h2>From instance masks to the occupancy grid</h2>
+<p>I selected valid depth pixels inside each predicted instance mask and used the camera intrinsics to unproject them into a point cloud. I transformed the points into the robot frame using the camera mounting pose, grouped them into voxels and mapped each obstacle’s position and footprint onto the navigation occupancy grid.</p>
 </section>
 <section>
-<h2>3D obstacle localization from instance masks</h2>
-<p>I unprojected valid depth samples inside each predicted mask into a 3D point cloud using camera intrinsics. I transformed the points into the robot frame and voxelized them to map obstacle positions and footprints onto the navigation occupancy grid.</p>
-<p><strong>Masked Depth → Unprojection → Voxelization → Occupancy Grid</strong></p>
+<h2 id="captioning-voca-detection">Training the follow-up model with two kinds of captions</h2>
+<p>A class name such as “box” leaves out its color and material, as well as what a worker is doing with it. I paired each reviewed mask with an object caption and the original frame with an image caption.</p>
+<p>A frozen teacher language model encoded both kinds of captions before training. The object caption supervises the query matched to the object, while the image caption supervises pooled features from the entire frame.</p>
+<figure class="arch"><a href="../assets/figures/caption-supervision.svg"><img src="../assets/figures/caption-supervision.svg" width="1200" height="600" alt="Teacher embeddings supervise matched object queries and pooled image features during training. Fixed-vocabulary inference uses precomputed class vectors."></a><figcaption><a class="figure-view-link" href="../assets/figures/caption-supervision.svg">View full diagram</a></figcaption></figure>
+<p>For fixed-vocabulary inference, the student language model encodes the class names in advance. Neither language model runs during detection. The open-vocabulary head scores each query against the class vectors. The mask head combines each query with high-resolution visual features to predict its instance mask.</p>
 </section>
-<section>
-<h2 id="captioning-voca-detection">captioning_voca_detection · Instance segmentation with object and image captions</h2>
-<p>I paired object captions with reviewed instance masks and image captions with full frames. “An orange box” describes one object, while “A person pulling a box” describes the scene.</p>
-<figure class="arch"><a href="../assets/figures/captioning_voca_detection-en.png"><img src="../assets/figures/captioning_voca_detection-en.png" width="2924" height="1242" alt="A frozen visual encoder feeds a multi-scale projector. Class features guide query selection, and the decoder refines the selected queries."></a><figcaption>A frozen visual encoder feeds a multi-scale projector. Class features guide query selection, and the decoder refines the selected queries. <a class="figure-view-link" href="../assets/figures/captioning_voca_detection-en.png">View full diagram</a></figcaption></figure>
-<p>During training, queries matched to reviewed masks align with object captions. Pooled image features align with image captions. Both paths use precomputed teacher features. The fixed-vocabulary inference graph removes the text encoder and training-only modules and uses cached class vectors.</p>
-<p>The OpenVocabularyHead scores each query against the class vectors. The box head predicts locations. The mask head combines high-resolution image features with each object query to produce an instance mask.</p>
-</section>
-<section>
-  <h2>Text embeddings for fixed-vocabulary inference</h2>
-  <p>I precomputed embeddings for class names and object descriptions with the Student LM. Fixed-vocabulary inference uses the stored class vectors.</p>
-  </section>
 <nav class="pager" aria-label="Project navigation"><a href="smart-farm-rail.html"><span class="dir quiet">Previous</span>Smart Farm Monitoring Robot</a><a href="../index.html#work">All projects</a><a href="auto-labeling.html"><span class="dir quiet">Next</span>Auto‑Labeling &amp; Data Collection</a></nav>
 </main>
 <script>

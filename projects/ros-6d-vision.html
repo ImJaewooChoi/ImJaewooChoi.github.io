@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eye-to-Hand Calibration Automation, Jaewoo Choi</title>
-<meta name="description" content="I automated eye-to-hand calibration in a single executable that captures ArUco board images, collects robot poses and computes the camera-to-robot transform.">
+<meta name="description" content="I deployed a standalone tool that automates ArUco board capture and computes the camera-to-robot transform.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Eye-to-Hand Calibration Automation, Jaewoo Choi">
-<meta property="og:description" content="I automated eye-to-hand calibration in a single executable that captures ArUco board images, collects robot poses and computes the camera-to-robot transform.">
+<meta property="og:description" content="I deployed a standalone tool that automates ArUco board capture and computes the camera-to-robot transform.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
@@ -40,21 +40,17 @@
 <p class="meta quiet">PLAIF, Computer Vision Engineer, Jan. 2023–May 2024 · Gyeonggi, Korea</p>
 <h1>Eye‑to‑Hand <span class="title-tail">Calibration Automation</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed a standalone tool on site to capture ArUco board images and compute the camera‑to‑robot transform automatically.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I paired board poses with robot tool poses to compute the calibration. Operators can resume an interrupted session from the saved pairs.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed a standalone tool that automates ArUco board capture and computes the camera-to-robot transform.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I stored board and tool poses in pairs so operators could resume data collection after an interruption.</p></div></div>
 </div>
 </header>
 
 <section>
-<h2>Problem</h2>
-<p>A camera fixed outside the robot needs calibration to express measurements in robot coordinates. I automated image capture and pose recording for repeated on‑site use.</p>
+<h2>Pairing camera and robot measurements</h2>
+<p>A fixed external camera reports poses in its own frame. The robot needs them in its base frame. I captured the ArUco board at multiple robot poses and paired each estimated board pose with the tool pose received immediately after capture.</p>
 </section>
 <section>
-<h2>Implementation</h2>
-<ol>
-<li>For each capture request, I paired the ArUco board pose estimated from the image with the next tool pose reported by the robot.</li>
-<li>I used a batch solver to compute the camera‑to‑robot transform from the pose pairs.</li>
-<li>In recording mode, the application saved the captures and pose pairs so operators could resume an interrupted session. It saved the final transform after calibration.</li>
-</ol>
+<h2>Calculating the transform and resuming a session</h2>
+<p>I passed the pose pairs to a batch solver to calculate the camera-to-base transform. Operators could reload the saved captures and pose pairs to resume an interrupted session. I used the transform to convert target poses for <a href="cad-free-assembly.html">assembly</a> and <a href="bin-picking.html">bin picking</a>.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><a href="bin-picking.html"><span class="dir quiet">Previous</span>CAD‑Based Bin Picking</a><a href="../index.html#work">All projects</a><a href="license-plate.html"><span class="dir quiet">Next</span>License Plate Recognition</a></nav>
 </main>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAD-Free Assembly, Jaewoo Choi</title>
-<meta name="description" content="I estimated the target 6D tool pose from stored RGB-D data and live 2D images. I am the first inventor listed on Korean patent KR 10-2694987.">
+<meta name="description" content="I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first-listed inventor on the patent for this method.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CAD-Free Assembly, Jaewoo Choi">
-<meta property="og:description" content="I estimated the target 6D tool pose from stored RGB-D data and live 2D images. I am the first inventor listed on Korean patent KR 10-2694987.">
+<meta property="og:description" content="I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first-listed inventor on the patent for this method.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
@@ -40,35 +40,26 @@
 <p class="meta quiet">PLAIF, Computer Vision Engineer, Jan. 2023–May 2024 · Gyeonggi, Korea</p>
 <h1><span class="title-tail">CAD‑Free Assembly</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first‑listed inventor on the patent.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I matched keypoints between a reference RGB‑D image and a live 2D image, then estimated the relative camera pose with PnP. I applied the camera calibration and reference tool pose to compute the target 6D tool pose.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first-listed inventor on the patent for this method.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I matched 3D reference points from Zivid to 2D keypoints in a RealSense target image. I combined the relative pose from PnP with eye-to-hand calibration to compute the target tool pose.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/cad-room.jpg" aria-label="Robot arm with a gripper assembling a part on a fixture, seen by a camera fixed on a stand."><source src="../assets/video/cad-free-assembly.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>Problem</h2>
-<p>The robot needed to assemble parts without CAD models. At run time, the target 6D tool pose had to be estimated from a 2D camera image.</p>
+<h2>Recording the reference and teaching the robot</h2>
+<p>When the part moves, the robot needs a new approach position and orientation. To transfer the taught tool pose to the current scene, I first recorded the part and its surroundings.</p>
+<p>I used a Zivid RGB-D camera to capture the isolated part and a second view of the part in its assembly location. I taught the assembly pose and recorded the tool pose in the robot base frame.</p>
 </section>
 <section>
-<h2>Target pose estimation <span class="title-tail">and patent</span></h2>
-<p>I implemented the steps from matching image keypoints to computing the target pose in robot coordinates. I am the first of 2 inventors on Korean patent KR 10‑2694987. PLAIF holds the patent.</p>
+<h2>Estimating relative pose from 3D–2D correspondences</h2>
+<p>I captured the target scene with a RealSense RGB-D camera. I used reference depth and camera intrinsics to recover the 3D coordinates of reference keypoints and found their 2D matches in the RGB channel of the target frame.</p>
+<p>I used PnP with RANSAC to estimate the rotation and translation between the scenes while rejecting mismatched keypoints.</p>
 </section>
 <section>
-<h2>Implementation</h2>
-<ol>
-<li>I matched keypoints from a stored RGB‑D reference image to the live 2D image.</li>
-<li>I used depth from the stored RGB‑D image to recover 3D keypoints. I used PnP with these points and their matching 2D pixels to estimate the pose of the reference frame relative to the current camera.</li>
-<li>I applied the eye‑to‑hand calibration and reference tool pose to compute the target tool pose in the robot base frame.</li>
-</ol>
+<h2>Computing the target pose in the robot base frame</h2>
+<p>I expressed the reference tool pose in the Zivid frame and applied the estimated relative pose to move it into the RealSense frame. I then used <a href="ros-6d-vision.html">eye-to-hand calibration</a> to compute the target 6D tool pose in the robot base frame.</p>
+<figure class="arch"><a href="../assets/figures/cad-free-system.png"><img src="../assets/figures/cad-free-system.png" width="2600" height="1040" alt="PnP uses 3D points from the reference RGB-D frame and 2D points from the target RGB image. The resulting relative pose transfers the taught tool pose."></a><figcaption>“Live 2D image” refers to the RGB channel of the RealSense RGB-D capture.<a class="figure-view-link" href="../assets/figures/cad-free-system.png">View full diagram</a></figcaption></figure>
+<p>PLAIF holds Korean patent <a href="https://patents.google.com/patent/KR102694987B1/en">KR 10‑2694987</a> for this method. I am the first of the two listed inventors.</p>
 </section>
-<section>
-<h2>System diagram</h2>
-<p>I stored the reference RGB‑D data in advance. During assembly, the system needed only a new 2D image to compute the target 6D tool pose.</p>
-<figure class="arch"><img src="../assets/figures/cad-free-system.png" width="2600" height="1040" alt="Matching the live 2D image with the stored RGB-D reference gives PnP the correspondences needed to estimate relative pose. The reference tool pose and camera calibration convert this to the target 6D tool pose."><figcaption><a class="figure-view-link" href="../assets/figures/cad-free-system.png">View full‑size image</a></figcaption></figure>
-</section>
-<section>
-  <h2>Reference capture and calibration</h2>
-  <p>The reference object and scene RGB-D were captured with Zivid alongside the taught tool pose; target RGB came from RealSense. Eye-to-hand calibration paired ArUco board and tool poses at multiple robot positions to obtain the camera-to-base transform.</p>
-  </section>
 <nav class="pager" aria-label="Project navigation"><a href="strawberry-cultivation.html"><span class="dir quiet">Previous</span>CES 2025 Strawberry Cultivation Robot</a><a href="../index.html#work">All projects</a><a href="bin-picking.html"><span class="dir quiet">Next</span>CAD‑Based Bin Picking</a></nav>
 </main>
 <script>

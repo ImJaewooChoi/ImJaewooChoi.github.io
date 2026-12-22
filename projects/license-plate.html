@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>License Plate Recognition, Jaewoo Choi</title>
-<meta name="description" content="I designed and trained a license plate detector and an OCR model. I optimized inference and deployed the real-time system on site.">
+<meta name="description" content="I deployed a system that detects license plates and reads their characters in real time.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="License Plate Recognition, Jaewoo Choi">
-<meta property="og:description" content="I designed and trained a license plate detector and an OCR model. I optimized inference and deployed the real-time system on site.">
+<meta property="og:description" content="I deployed a system that detects license plates and reads their characters in real time.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/license-plate.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/license-plate.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/license-plate.html">
@@ -40,20 +40,13 @@
 <p class="meta quiet">FS Solution Co., Ltd., Computer Vision Engineer, May 2022–Dec. 2022 · Gyeonggi, Korea</p>
 <h1>License <span class="title-tail">Plate Recognition</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed a system on site that detects license plates and reads their characters in real time.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I designed and trained the license plate detector and OCR model, then optimized inference.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I deployed a system that detects license plates and reads their characters in real time.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I trained the plate detector and OCR model and optimized inference.</p></div></div>
 </div>
 </header>
 
 <section>
-<h2>Problem</h2>
-<p>The system had to locate and read license plates in real time as camera angles and lighting changed.</p>
-</section>
-<section>
-<h2>Implementation</h2>
-<ol>
-<li>I designed and trained a detector to locate license plates in video.</li>
-<li>I trained the OCR model to read the characters in each plate region and optimized inference for real‑time use on site.</li>
-</ol>
+<h2>Plate detection and character recognition</h2>
+<p>I trained an object detector to locate plates under varying camera angles and lighting conditions. I cropped the detected regions, passed them to an OCR model and optimized inference for real-time operation.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><a href="ros-6d-vision.html"><span class="dir quiet">Previous</span>Eye‑to‑Hand Calibration Automation</a><a href="../index.html#work">All projects</a><span></span></nav>
 </main>

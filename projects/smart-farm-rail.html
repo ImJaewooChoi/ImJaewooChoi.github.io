@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smart Farm Monitoring Robot, Jaewoo Choi</title>
-<meta name="description" content="I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.">
+<meta name="description" content="I reconstructed the 3D centerline of greenhouse rails under foliage and sent the controller a target pose in the odom frame for each docking stage.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Smart Farm Monitoring Robot, Jaewoo Choi">
-<meta property="og:description" content="I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.">
+<meta property="og:description" content="I reconstructed the 3D centerline of greenhouse rails under foliage and sent the controller a target pose in the odom frame for each docking stage.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
@@ -40,29 +40,23 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>Smart Farm Monitoring Robot</h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">01</span><p class="kv-v">I used features and pixel probabilities from visible rails to predict the amodal mask and centerline through plant occlusions.</p></div><div class="kv-row"><span class="kv-k role-k">02</span><p class="kv-v role-v">I reconstructed the visible sections of the predicted centerline with stereo depth and occluded sections with ray–plane intersections. I used the reconstructed centerline to estimate the alignment position and heading before docking. I used capture-time odometry to transform docking targets into the odom frame and sent them to the controller.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I reconstructed the 3D centerline of greenhouse rails under foliage and sent the controller a target pose in the odom frame for each docking stage.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I developed a model that predicts the visible mask, amodal mask and centerline. I reconstructed visible sections using stereo depth and occluded sections using ray–plane intersections.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="720" height="1280" muted playsinline controls preload="metadata" poster="../assets/frames/smart-farm-drive.jpg" aria-label="A robot on greenhouse rails."><source src="../assets/video/smart-farm-drive.mp4" type="video/mp4"></video></figure>
 <section>
 <h2>When leaves hide the rails</h2>
-<p>To enter the heating pipe rails in a greenhouse, the robot needs to locate the entrance and determine the direction of the rails. Leaves break the visible rails into fragments. Stereo depth at those pixels measures the distance to the leaves, pulling the reconstructed rail toward the foliage.</p>
+<p>To enter the greenhouse heating pipe rails, the robot needs to locate the entrance and determine which way the rails run. At occluded pixels, stereo depth measures the distance to the leaves. Unprojecting those measurements bends the reconstructed centerline toward the foliage.</p>
 </section>
 <section>
-<h2>Recovering continuous rails from RGB images</h2>
-<p>I first predicted a visible rail mask. I combined its features and pixel probabilities with features from the full image to predict an amodal mask and a centerline that extend through occluded sections.</p>
-<p>I overlaid leaves on the images and compared the predicted masks with the original ground truth. I checked for gaps and changes in width around the curved entrance.</p>
+<h2>Recovering the centerline through gaps</h2>
+<p>I first predicted the visible rail mask from RGB. I combined its features and pixel probabilities with features from the full image to predict an amodal mask and a centerline extending through occlusions.</p>
+<p>I used stereo depth where the rails were visible. I fitted the floor plane with RANSAC using points outside the rails and estimated pipe height from the visible sections. For each occluded centerline pixel, I intersected the camera ray with a plane at that height.</p>
 </section>
 <section>
-<h2>Reconstructing the 3D centerline</h2>
-<p>I reconstructed the predicted rail centerline in 3D to estimate the alignment position and heading before docking.</p>
-<p>I used stereo depth to reconstruct visible sections. I fitted a local floor plane with RANSAC using points outside the rails and estimated the height of the visible pipes above it.</p>
-<p>For hidden sections, I intersected camera rays with a plane at the estimated pipe height. I gave these inferred points less weight than measured points when fitting the rails.</p>
-</section>
-<section>
-<h2>Estimating docking poses for the controller</h2>
-<p>I fitted the straight sections with Huber IRLS to estimate the lateral center, heading and gauge. I fitted a semicircle to the curved entrance to locate the apex of the U‑bend.</p>
-<p>After checking the rails for parallelism and consistent spacing, I used odometry interpolated at image capture time to transform the rail position and heading into the odom frame. I then computed a target pose for each docking stage and passed the poses to the controller.</p>
+<h2>Checking the geometry and delivering docking poses</h2>
+<p>I fitted the straight sections to estimate the rail center, heading and gauge, giving the reconstructed points less weight than the measured ones. I fitted a semicircle to the entrance to find the apex of the U-bend.</p>
+<p>I checked parallelism and gauge, then interpolated odometry at the image capture time to account for motion during inference. I computed target poses for each docking stage in the odom frame and sent them to the controller.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><span></span><a href="../index.html#work">All projects</a><a href="language-distilled-segmentation.html"><span class="dir quiet">Next</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a></nav>
 </main>

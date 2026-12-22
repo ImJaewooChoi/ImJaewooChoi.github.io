@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CES 2025 딸기 재배 로봇, Jaewoo Choi</title>
-<meta name="description" content="CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 작업을 시연했습니다.">
+<meta name="description" content="CES 2025에서 딸기 재배 로봇이 정식·적화·러너 제거 작업을 수행했습니다. 러너 제거 성공률은 75%에서 89%로 14%p 높아졌습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CES 2025 딸기 재배 로봇, Jaewoo Choi">
-<meta property="og:description" content="CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 작업을 시연했습니다.">
+<meta property="og:description" content="CES 2025에서 딸기 재배 로봇이 정식·적화·러너 제거 작업을 수행했습니다. 러너 제거 성공률은 75%에서 89%로 14%p 높아졌습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
@@ -40,40 +40,33 @@
 <p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
 <h1>CES 2025 딸기 <span class="title-tail">재배 로봇</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">CES 2025 부스에서 딸기 재배 로봇이 정식·적화·런너 제거 작업을 시연했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">ORB-SLAM3로 복원한 3D Trajectory를 검수하고 영상과 TCP Pose, Gripper Width를 동기화해 작업별 Diffusion Policy를 학습했습니다. 로봇 측 추론 연동과 후처리·제어는 팀이 맡았습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">CES 2025에서 딸기 재배 로봇이 정식·적화·러너 제거 작업을 수행했습니다. 러너 제거 성공률은 75%에서 89%로 14%p 높아졌습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">손목 카메라 영상으로 학습용 에피소드를 만들고, RGB와 로봇 상태에 추정 Depth Map을 더해 작업별 Diffusion Policy를 학습했습니다. 로봇 측 추론 연동과 후처리·제어는 팀이 맡았습니다.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../../assets/frames/strawberry-booth.jpg" aria-label="CES 2025 부스의 딸기 재배 작업."><source src="../../assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>문제</h2>
-<p>사람이 Gripper를 움직여 시연한 영상에는 로봇의 동작 명령이 기록되지 않습니다. 모델이 각 장면에서 다음 동작을 배울 수 있도록 프레임마다 TCP Pose와 Gripper Width를 복원해야 했습니다.</p>
+<h2>포복줄기를 잡지 못한 채 그리퍼가 닫힐 때</h2>
+<p>손목 카메라의 RGB 영상만으로는 포복줄기가 그리퍼의 두 손가락 사이에 들어왔는지 판단하기 어려웠습니다. 러너를 제거할 때 포복줄기를 잡지 못한 채 그리퍼가 닫히는 경우가 있었습니다. 정식과 적화에서도 대상을 잡지 못한 채 그리퍼가 닫히는 문제가 있었습니다.</p>
+<p>대상까지의 거리를 판단할 단서를 주기 위해 세 작업 모두에 Monocular Depth Estimation을 적용했습니다.</p>
 </section>
 <section>
-<h2>시연 궤적과 <span class="title-tail">학습 데이터</span></h2>
-<p>시연 영상에서 궤적을 일괄 복원하고 검수하는 파이프라인을 구축했습니다. 추적이 유지된 구간 안에서 각 시점까지의 관측과 그 시점부터 이어지는 동작을 짝지어 학습 샘플을 만들었습니다.</p>
+<h2>작업 환경과 데이터 수집</h2>
+<p>정식은 모종을 옮겨 심는 작업이고, 적화는 꽃을 솎아 수거함에 넣는 작업입니다. 전시 환경에 맞춰 모판과 이식판의 높이를 맞추고 꽃 모형이 처지지 않도록 지지대를 설계했습니다. 팀과 함께 목업을 제작하고 작업별 수집 시나리오를 설계했습니다.</p>
+<p>휴대용 그리퍼를 손으로 조작하며 손목 카메라로 각 작업을 촬영했습니다. 검수 전 수집 영상은 총 25,024건으로 정식 7,502건, 적화 7,665건, 러너 제거 9,857건입니다.</p>
 </section>
 <section>
-<h2>시연 데이터 수집과 Camera Tracking</h2>
-<p>팀은 휴대용 Gripper에 장착한 Wrist Camera로 작업별 시연을 촬영했습니다. 저는 카메라와 IMU를 보정하고 ORB‑SLAM3로 작업 공간의 지도를 만들었습니다. 이 지도를 기준으로 각 영상의 6‑DoF Camera Trajectory를 복원했습니다.</p>
+<h2>모방학습 데이터 전처리와 에피소드 생성</h2>
+<p>카메라와 IMU를 보정하고 ORB-SLAM3로 카메라 궤적을 복원했습니다. 각 프레임의 Camera Pose에 카메라와 TCP 사이의 고정 변환을 적용해 TCP Pose를 구했습니다. 그리퍼의 태그로 측정한 Gripper Width는 영상 프레임의 촬영 시각에 맞춰 보간했습니다.</p>
+<p>추적이 끊긴 구간과 최소 길이에 못 미치는 구간을 제외했습니다. 남은 연속 구간마다 하나의 에피소드를 만들고, 같은 에피소드 안에서 현재까지의 Observation과 이후 동작을 짝지었습니다.</p>
 </section>
 <section>
-<h2>Trajectory 검수와 Episode 구성</h2>
-<p>복원한 궤적을 시각화해 검수하고 추적이 끊기거나 너무 짧은 구간을 제외했습니다. 추적이 유지된 연속 구간을 각각 하나의 Episode로 묶었습니다.</p>
-<p>카메라와 Gripper 사이의 좌표 변환을 적용해 Camera Pose를 TCP Pose로 변환하고 각 프레임의 촬영 시각에 맞춰 Gripper Width를 보간했습니다.</p>
+<h2>Depth Map을 포함한 Observation</h2>
+<p>학습 전에는 에피소드별로 손목 RGB 영상에 Depth Pro를 적용해 Depth Map을 미리 생성했습니다. 로봇이 작업할 때는 카메라에서 들어오는 프레임마다 깊이를 추정했습니다. 두 경우 모두 손목 RGB, Depth Map, 로봇 상태를 Policy에 입력했습니다.</p>
+<figure class="arch"><a href="../../assets/figures/strawberry-policy.svg"><img src="../../assets/figures/strawberry-policy.svg" width="1200" height="580" alt="학습 전 에피소드별로 생성한 깊이와 작업 중 실시간으로 추정한 깊이를 각각 RGB 및 로봇 상태와 함께 Policy에 입력하는 구조."></a><figcaption><a class="figure-view-link" href="../../assets/figures/strawberry-policy.svg">그림 크게 보기</a></figcaption></figure>
 </section>
 <section>
-<h2>Observation–Action Pair와 Diffusion Policy 학습</h2>
-<p>같은 Episode 안에서 각 시점까지의 Wrist Camera RGB와 Robot State를 입력으로 사용했습니다. 그 시점부터 이어지는 TCP Pose와 Gripper Width를 Action Sequence로 묶었습니다. 이 데이터로 작업별 Diffusion Policy를 학습했습니다.</p>
-<p>Vision Encoder가 추출한 Visual Feature와 Robot State를 Action Denoising Network의 조건으로 사용했습니다. 추론할 때는 DDIM Scheduler가 네트워크의 예측을 바탕으로 Action Sequence를 단계별로 갱신합니다.</p>
-<figure class="arch"><img src="../../assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Wrist Camera RGB와 Robot State를 Observation Conditioning으로 결합하고 Action Denoising Network·DDIM Scheduler로 Action Sequence를 생성해 로봇 측 후처리와 제어 단계로 전달하는 Diffusion Policy 흐름. 별도 사진은 수집한 시연 Trajectory 예시."><figcaption><a class="figure-view-link" href="../../assets/figures/strawberry-policy.png">그림 크게 보기</a></figcaption></figure>
-</section>
-<section>
-<h2>CES 부스 시연</h2>
-<p>모종을 옮겨 심는 정식, 꽃을 솎는 적화, 런너 제거에 각각 학습한 정책을 적용했습니다. 팀은 추론을 로봇에 연동하고 정책이 예측한 Gripper 동작을 후처리해 로봇을 제어했습니다.</p>
-</section>
-<section>
-  <h2>시연 데이터와 검수</h2>
-  <p>검수 전 시연 영상은 총 25,024건으로 정식 7,502건, 적화 7,665건, 러너 제거 9,857건입니다. 복원한 궤적을 검수하고 영상 시각에 맞춘 그리퍼 자세와 개폐 폭을 확인했습니다.</p>
+<h2>작업별 Diffusion Policy와 로봇 제어</h2>
+<p>정식·적화·러너 제거에 각각 별도의 Policy를 학습했습니다. 각 Policy는 여러 시점의 TCP Pose와 Gripper Width를 하나의 Action Sequence로 예측합니다. 팀은 이 출력을 로봇에 연동하고 후처리와 제어를 담당했습니다.</p>
 </section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="auto-labeling.html"><span class="dir quiet">이전</span>Auto‑Labeling · 데이터 수집</a><a href="../index.html#work">전체 프로젝트</a><a href="cad-free-assembly.html"><span class="dir quiet">다음</span>CAD‑Free Assembly</a></nav>
 </main>

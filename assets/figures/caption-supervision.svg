@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">Caption supervision and fixed-vocabulary inference</title>
+  <desc id="desc">A frozen teacher encodes the captions in advance. Object captions align with matched queries. Image captions align with pooled features. Class vectors allow inference without running either language model.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #152c3a; }
+    .lane { font-size: 21px; font-weight: 700; letter-spacing: .8px; fill: #00695f; }
+    .main { font-size: 25px; font-weight: 700; }
+    .sub { font-size: 22px; fill: #405564; }
+    .flow { stroke: #14766e; stroke-width: 3; stroke-linejoin: round; fill: none; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M2 2L10 6L2 10" fill="none" stroke="#14766e" stroke-width="1.8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="600" fill="#fff"/>
+  <rect x="16" y="16" width="1168" height="328" fill="#eff7f6" rx="15"/>
+  <text class="lane" x="46" y="57" text-anchor="start">TRAINING ONLY   /   TARGETS FROM A FROZEN TEACHER LM</text>
+  <rect x="46" y="83" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="200" y="123" text-anchor="middle">Object caption</text>
+  <text class="sub" x="200" y="156" text-anchor="middle">Color and material</text>
+  <rect x="446" y="83" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="600" y="123" text-anchor="middle">Teacher embedding</text>
+  <text class="sub" x="600" y="156" text-anchor="middle">One object</text>
+  <rect x="846" y="83" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="1000" y="123" text-anchor="middle">Matched query</text>
+  <text class="sub" x="1000" y="156" text-anchor="middle">Reviewed instance mask</text>
+  <path class="flow" marker-end="url(#arrow)" d="M354 132H440"/>
+  <path class="flow" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-dasharray="7 7" d="M762 132H838"/>
+  <rect x="46" y="213" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="200" y="253" text-anchor="middle">Image caption</text>
+  <text class="sub" x="200" y="286" text-anchor="middle">Action in the scene</text>
+  <rect x="446" y="213" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="600" y="253" text-anchor="middle">Teacher embedding</text>
+  <text class="sub" x="600" y="286" text-anchor="middle">Full image</text>
+  <rect x="846" y="213" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="1000" y="253" text-anchor="middle">Pooled features</text>
+  <text class="sub" x="1000" y="286" text-anchor="middle">Full image</text>
+  <path class="flow" marker-end="url(#arrow)" d="M354 262H440"/>
+  <path class="flow" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-dasharray="7 7" d="M762 262H838"/>
+  <rect x="16" y="366" width="1168" height="218" fill="#f4f6f8" rx="15"/>
+  <text class="lane" x="46" y="407" text-anchor="start">INFERENCE   /   FIXED VOCABULARY</text>
+  <rect x="46" y="445" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="200" y="485" text-anchor="middle">Class vectors</text>
+  <text class="sub" x="200" y="518" text-anchor="middle">Cached from student LM</text>
+  <rect x="446" y="445" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="600" y="485" text-anchor="middle">Object queries</text>
+  <text class="sub" x="600" y="518" text-anchor="middle">Selection and decoding</text>
+  <rect x="846" y="445" width="308" height="98" rx="10" fill="#fff" stroke="#b6c9cf" stroke-width="1.5"/>
+  <text class="main" x="1000" y="485" text-anchor="middle">Predictions</text>
+  <text class="sub" x="1000" y="518" text-anchor="middle">Scores, boxes and masks</text>
+  <path class="flow" marker-end="url(#arrow)" d="M354 494H440"/>
+  <path class="flow" marker-end="url(#arrow)" d="M754 494H840"/>
+</svg>

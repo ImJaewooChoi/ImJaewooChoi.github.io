@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto-Labeling &amp; Data Collection, Jaewoo Choi</title>
-<meta name="description" content="I designed 15 orchard driving scenarios and recorded footage in the field. In the US, I recorded tractor runs and defined how to distinguish the target windrow from neighboring rows.">
+<meta name="description" content="The team reported a reduction of at least 85% in labeling cost per image after switching to video-based labeling.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Auto-Labeling &amp; Data Collection, Jaewoo Choi">
-<meta property="og:description" content="I designed 15 orchard driving scenarios and recorded footage in the field. In the US, I recorded tractor runs and defined how to distinguish the target windrow from neighboring rows.">
+<meta property="og:description" content="The team reported a reduction of at least 85% in labeling cost per image after switching to video-based labeling.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
@@ -40,58 +40,31 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>Auto‑Labeling &amp; <span class="title-tail">Data Collection</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I designed 15 orchard driving scenarios and recorded footage in the field. In the US, I recorded tractor runs and defined how to distinguish the target windrow from neighboring rows.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I led orchard data collection and labeling. I trained a lightweight video segmentation model using feature distillation and implemented GPU mask propagation that restarts at the corrected frame.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The team reported a reduction of at least 85% in labeling cost per image after switching to video-based labeling.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I led orchard data collection and labeling, from site agreements to field recording. I implemented TensorRT inference and GPU mask propagation for an existing tracker, managed annotators and reviewed their submissions.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="944" height="528" muted playsinline controls preload="metadata" poster="../assets/frames/auto-labeling-canvas.jpg" aria-label="Object masks propagated across successive frames of orchard footage."><source src="../assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>Problem</h2>
-<p>Two boxes in an orchard lane belong to the same class, but each needs its own mask. If one box briefly disappears from view, the tracker needs to follow the same box when it reappears.</p>
+<h2>Restarting tracking at the corrected frame</h2>
+<p>Two boxes in an orchard lane need separate masks even if they belong to the same class. When a box disappears behind foliage, the tracker may switch to another box. An annotator needs to be able to correct the first frame where the switch occurs.</p>
+<p>I worked with the front-end engineer to define object selection, mask editing and re-tracking. An annotator selects a target with a point or an existing mask. The tracker propagates the mask across subsequent frames on the GPU. When the annotator corrects a boundary, tracking resumes from that frame with the updated mask.</p>
+<figure class="arch"><a href="../assets/figures/auto-labeling-overview.svg"><img src="../assets/figures/auto-labeling-overview.svg" width="1280" height="820" alt="Selecting and tracking an object, correcting a mask and pairing captions with reviewed data."></a><figcaption><a class="figure-view-link" href="../assets/figures/auto-labeling-overview.svg">View full diagram</a></figcaption></figure>
 </section>
 <section>
-<h2>Orchard selection and <span class="title-tail">driving scenarios</span></h2>
-<p>I shortlisted orchards in QGIS and measured lane widths on site. I designed 15 scenarios around season, weather, time of day and obstacle type. I filmed chairs and tables left in the lane, fertilizer sacks, reflective sheets used at harvest and shaded sections.</p>
+<h2>Inference and review</h2>
+<p>I integrated an existing video tracker into the labeling tool and compared TensorRT inference across input resolutions. The tool reuses image features for repeated selections in the same frame. The backend team handled model serving and deployment.</p>
+<p>I checked mask boundaries and verified that each track followed the same object across frames. Annotators marked people and boxes as individual instances and unpaved ground and vegetation as regions. For example, if a mask for a distant forest covered foreground fruit trees, I had the annotators exclude those trees.</p>
 </section>
 <section>
-<h2>Tractor windrow data collection in North America</h2>
-<p>I collected forward-facing tractor footage in the US and defined how to distinguish the target windrow from adjacent rows of hay in the same frame.</p>
+<h2>Orchard routes and tractor footage</h2>
+<p>I shortlisted orchards in QGIS, measured lane widths on site and negotiated agreements with the growers. I designed 15 driving scenarios varying the season, weather, time of day and obstacles. The footage included discarded fertilizer sacks, chairs and tables in the lane, and reflective sheets used during harvest.</p>
+<p>In the United States, I recorded forward-facing tractor footage and defined how to distinguish the target windrow of hay from adjacent rows.</p>
 </section>
 <section>
-<h2>Object classes and annotation guidelines</h2>
-<p>I wrote guidelines for annotating people and boxes as individual instances and unpaved ground and vegetation as regions. For partially hidden objects, the deciding factor was whether the annotator could still identify the object.</p>
-<p>One example in the guide shows a mask for a distant forest extending over fruit trees in the foreground. The instructions specify that the forest mask should exclude those trees.</p>
+<h2>Preparing data for the next RT-100 model</h2>
+<p>I paired each object caption describing color or material with its reviewed mask. An image caption describing an action such as a worker pulling a box went with the full frame. The <a href="language-distilled-segmentation.html#captioning-voca-detection">follow-up model</a> uses separate training targets for these two descriptions.</p>
 </section>
-<section>
-<h2>Mask supervision and feature distillation</h2>
-<p>I trained the lightweight video segmentation model (the student) using frame‑level mask supervision and feature distillation. I compared the predicted masks with the ground truth and trained the student to match the teacher’s features in two modules.</p>
-<ul>
-<li>The <strong>Image Encoder</strong> provided visual features from the current frame.</li>
-<li>The <strong>Memory Attention</strong> output also incorporated information from earlier frames.</li>
-</ul>
-<figure class="arch"><img src="../assets/figures/auto-labeling-overview.svg" width="1280" height="820" alt="Mask supervision and feature distillation, video mask review and training data for the second RT‑100 model"><figcaption>The three panels show how I trained the lightweight model, how annotators reviewed propagated masks and how I paired captions with masks and images.
-<a class="figure-view-link" href="../assets/figures/auto-labeling-overview.svg">View full‑size image</a></figcaption></figure>
-</section>
-<section>
-<h2>GPU‑based video mask propagation</h2>
-<p>When an annotator clicks a box in a reference frame, the preview API I built returns its mask. Once the annotator confirms the boundary, the tracker follows the box on the GPU and generates masks for subsequent frames.</p>
-<p>If the mask shifts to a neighboring box after an occlusion, the annotator corrects the boundary of the original box. I made propagation restart from that frame using the corrected mask as the new reference. I also optimized TensorRT inference and mask post‑processing.</p>
-<p>The backend team deployed and served the model. The development team built the annotation UI.</p>
-</section>
-<section>
-<h2>Training data for the second RT‑100 perception model</h2>
-<p>I saved the reviewed instance masks as COCO polygons or RLE masks. I used a VLM to generate two types of captions for <a href="language-distilled-segmentation.html#captioning-voca-detection">captioning_voca_detection, the next RT-100 model</a>.</p>
-<p>I linked each <strong>object caption</strong> to its corresponding mask and each <strong>image caption</strong> to the entire scene. When several boxes appear in a single frame, the masks identify which box each description refers to.</p>
-</section>
-<section>
-  <h2>Data collection and review</h2>
-  <p>I collected 759 hours of orchard data, designed 15 driving scenarios, and filmed them myself. Review criteria treated people and boxes as individual objects and unpaved ground as an area. In the US, I filmed tractor driving footage and defined how to distinguish the target windrow from neighboring rows.</p>
-  </section>
-  <section>
-    <h2>Project operation and measurement</h2>
-    <p>I led the video labeling automation project, developed TensorRT inference for the tracking model, and defined target selection, mask correction, and re-tracking. I reviewed annotators' work and submitted data. DART 1008 Quality measured 5.63 FPS and 177.76 ms at 1008×1008 input.</p>
-    <p>In the team's aggregate, the cost per image fell from about 1,500 won to 200 won, a reduction of more than 85%, after video-based labeling was introduced.</p>
-    </section>
-    <nav class="pager" aria-label="Project navigation"><a href="language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="../index.html#work">All projects</a><a href="strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>
+<nav class="pager" aria-label="Project navigation"><a href="language-distilled-segmentation.html"><span class="dir quiet">Previous</span>RT‑100 Autonomous Transport &amp; Weeding Robot</a><a href="../index.html#work">All projects</a><a href="strawberry-cultivation.html"><span class="dir quiet">Next</span>CES 2025 Strawberry Cultivation Robot</a></nav>
 </main>
 <script>
 window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {

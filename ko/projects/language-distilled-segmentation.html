@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RT-100 자율주행 운반·제초 로봇, Jaewoo Choi</title>
-<meta name="description" content="양산형 RT-100에 장애물 인식 모델을 탑재하고, 장애물의 위치와 점유 영역을 주행용 Occupancy Grid에 반영했습니다.">
+<meta name="description" content="양산형 RT-100에 장애물 인식 모델을 탑재했습니다. RT-100은 300대 이상 양산됐습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="RT-100 자율주행 운반·제초 로봇, Jaewoo Choi">
-<meta property="og:description" content="양산형 RT-100에 장애물 인식 모델을 탑재하고, 장애물의 위치와 점유 영역을 주행용 Occupancy Grid에 반영했습니다.">
+<meta property="og:description" content="양산형 RT-100에 장애물 인식 모델을 탑재했습니다. RT-100은 300대 이상 양산됐습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/language-distilled-segmentation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/language-distilled-segmentation.html">
@@ -41,35 +41,27 @@
 <p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
 <h1>RT‑100 자율주행 <span class="title-tail">운반·제초 로봇</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">양산형 RT-100에 장애물 인식 모델을 탑재하고, 장애물의 위치와 점유 영역을 주행용 Occupancy Grid에 반영했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">과수원 이미지와 범용 데이터로 voca_detection을 사전학습하고 TensorRT로 변환해 양산형 RT-100에 탑재했습니다. 후속 모델 captioning_voca_detection을 위해 객체별 Mask와 원본 이미지에 각각 설명을 연결했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">양산형 RT-100에 장애물 인식 모델을 탑재했습니다. RT-100은 300대 이상 양산됐습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">Open-Vocabulary VLM을 설계하고 범용 데이터와 과수원 이미지로 사전학습했습니다. 모델을 TensorRT로 변환하고 Instance Mask와 Depth로 계산한 장애물 위치와 점유 영역을 주행용 Occupancy Grid에 반영했습니다.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../../assets/frames/rt100-field.jpg" aria-label="들판을 주행하는 RT-100 제초형·운반형 로봇. 영상 출처는 Daedong TV YouTube 채널입니다."><source src="../../assets/video/rt100.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>문제</h2>
-<p>비정형 오프로드 과수원에서는 날씨와 계절에 따라 주행 환경이 달라졌습니다. 로봇은 농작업자가 놓고 간 물건을 비롯해 다양한 장애물을 인식해야 했습니다.</p>
+<h2>양산 모델의 장애물 인식</h2>
+<p>계절과 작업에 따라 과수원 통로에는 수확 상자, 비료 포대, 작업자가 놓고 간 의자 등 서로 다른 장애물이 나타납니다. 같은 종류의 상자가 여러 개 보일 때도 각각의 위치와 경계가 필요합니다.</p>
+<p>영역별 Visual Feature와 클래스별 Text Embedding을 같은 특징 공간에 정렬해 텍스트로 탐지 대상을 지정하도록 했습니다. Box Head는 위치를, Mask Head는 객체별 경계를 예측합니다.</p>
+<figure class="arch"><a href="../../assets/figures/voca_detection-ko.png"><img src="../../assets/figures/voca_detection-ko.png" width="2924" height="1242" alt="학습 중 고정한 Text Encoder와 학습 가능한 Text Adapter, 배포 시 클래스 가중치를 결합한 분류 헤드."></a><figcaption><a class="figure-view-link" href="../../assets/figures/voca_detection-ko.png">그림 크게 보기</a></figcaption></figure>
+<p>배포 전에 작업에 맞춰 탐지 클래스를 고정했습니다. 미리 계산한 Text Embedding을 분류 헤드 가중치에 결합해 주행 중 텍스트를 인코딩하는 연산을 없애고 추가 학습 없이 TensorRT로 변환했습니다.</p>
 </section>
 <section>
-<h2>voca_detection · 객체 탐지와 Instance Segmentation</h2>
-<p>같은 장면에 상자가 두 개 있으면 각각의 위치와 경계를 구해야 합니다. 영상의 영역별 특징과 클래스별 텍스트 특징을 비교해 클래스 점수를 계산합니다. Box Head는 위치를, Mask Head는 객체별 경계를 예측합니다.</p>
-<figure class="arch"><a href="../../assets/figures/voca_detection-ko.png"><img src="../../assets/figures/voca_detection-ko.png" width="2924" height="1242" alt="학습 시 Text Encoder는 고정하고 Text Adapter로 클래스 특징을 보정합니다. 배포 시에는 분류 헤드에 이 특징을 결합합니다."></a><figcaption>학습 시 Text Encoder는 고정하고 Text Adapter로 클래스 특징을 보정합니다. 배포 시에는 분류 헤드에 이 특징을 결합합니다. <a class="figure-view-link" href="../../assets/figures/voca_detection-ko.png">구조도 크게 보기</a></figcaption></figure>
-<p>배포 전 계절과 작업에 맞게 탐지 클래스를 고정했습니다. 사전 계산한 Text Embedding을 분류 헤드 가중치에 결합해 프레임마다 텍스트를 인코딩하는 연산을 없앴습니다. 추가 학습 없이 TensorRT로 변환해 탑재했습니다.</p>
+<h2>Instance Mask에서 Occupancy Grid까지</h2>
+<p>예측한 Mask 안에서 유효한 Depth를 가진 픽셀을 골랐습니다. 카메라 내부 파라미터로 이 픽셀들을 역투영해 pointcloud를 복원하고, 카메라의 장착 위치와 방향을 반영해 로봇 좌표계로 변환했습니다. 이 점들을 voxel 단위로 묶어 장애물의 위치와 점유 영역을 주행용 Occupancy Grid에 반영했습니다.</p>
 </section>
 <section>
-<h2>Mask 기반 장애물 3D Localization</h2>
-<p>예측한 Instance Mask 안에서 유효한 Depth만 골랐습니다. 카메라 내부 파라미터로 각 픽셀을 3D 공간에 역투영해 Point Cloud를 복원했습니다. 이를 로봇 좌표계로 변환한 뒤 voxelize해 장애물의 위치와 점유 영역을 주행용 Occupancy Grid에 반영했습니다.</p>
-<p><strong>Masked Depth → Unprojection → Voxelization → Occupancy Grid</strong></p>
-</section>
-<section>
-<h2 id="captioning-voca-detection">captioning_voca_detection · 객체·장면 설명을 활용한 Instance Segmentation</h2>
-<p>Object Caption은 검수한 개별 Mask에, Image Caption은 원본 이미지 전체에 연결했습니다. 같은 프레임에서도 “주황색 상자”는 한 객체를, “사람이 상자를 끌고 가는 장면”은 이미지 전체를 설명합니다.</p>
-<figure class="arch"><a href="../../assets/figures/captioning_voca_detection-ko.png"><img src="../../assets/figures/captioning_voca_detection-ko.png" width="2924" height="1242" alt="고정한 Visual Encoder에서 얻은 특징을 여러 해상도로 변환합니다. 클래스 특징을 이용해 Query를 선택하고 Decoder에서 객체별 표현을 갱신합니다."></a><figcaption>고정한 Visual Encoder에서 얻은 특징을 여러 해상도로 변환합니다. 클래스 특징을 이용해 Query를 선택하고 Decoder에서 객체별 표현을 갱신합니다. <a class="figure-view-link" href="../../assets/figures/captioning_voca_detection-ko.png">구조도 크게 보기</a></figcaption></figure>
-<p>학습 시 검수한 Mask와 매칭된 Query는 객체 설명과 정렬하고, 영상 전체의 특징은 장면 설명과 정렬합니다. 이때 미리 계산해 둔 Teacher 특징을 사용합니다. 클래스 목록이 고정된 추론 경로에서는 Text Encoder와 학습 전용 모듈을 제거하고 캐시한 클래스 벡터를 사용합니다.</p>
-<p>OpenVocabularyHead는 객체별 Query와 클래스 벡터의 유사도로 점수를 계산합니다. Box Head는 위치를 예측하고, Mask Head는 고해상도 영상 특징과 객체별 Query를 함께 사용해 Instance Mask를 생성합니다.</p>
-</section>
-<section>
-  <h2>고정 어휘 추론을 위한 텍스트 임베딩</h2>
-  <p>Student LM으로 클래스명과 객체 묘사의 임베딩을 미리 계산했습니다. 고정 어휘 추론에서는 저장한 클래스 벡터를 사용합니다.</p>
+<h2 id="captioning-voca-detection">후속 모델의 Object Caption과 Image Caption</h2>
+<p>클래스명만으로는 상자의 색이나 재질, 작업자가 상자를 옮기는 동작을 표현하기 어렵습니다. 이 정보를 학습에 사용하려고 검수한 Mask에 개별 객체 설명을, 원본 프레임에 장면 설명을 연결했습니다.</p>
+<p>학습할 때는 Teacher LM으로 두 종류의 설명을 미리 인코딩했습니다. Object Caption은 해당 객체와 매칭한 Query에, Image Caption은 이미지 전체를 풀링한 특징에 정렬했습니다.</p>
+<figure class="arch"><a href="../../assets/figures/caption-supervision.svg"><img src="../../assets/figures/caption-supervision.svg" width="1200" height="600" alt="학습 전 계산한 Teacher LM의 설명 벡터와 객체 및 장면 특징의 대응 관계, 고정 어휘 추론에서 사용하는 클래스 벡터."></a><figcaption><a class="figure-view-link" href="../../assets/figures/caption-supervision.svg">그림 크게 보기</a></figcaption></figure>
+<p>고정 어휘로 추론할 때는 Student LM으로 미리 계산한 클래스 벡터를 사용합니다. 추론 중에는 두 LM을 실행하지 않습니다. Open-Vocabulary Head는 객체별 Query와 클래스 벡터로 점수를 계산하고, Mask Head는 고해상도 영상 특징과 Query로 개별 Mask를 만듭니다.</p>
 </section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="smart-farm-rail.html"><span class="dir quiet">이전</span>Smart Farm 예찰 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="auto-labeling.html"><span class="dir quiet">다음</span>Auto‑Labeling · 데이터 수집</a></nav>
 </main>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAD-Free Assembly, Jaewoo Choi</title>
-<meta name="description" content="저장한 RGB-D와 실시간 2D 영상으로 조립 로봇의 목표 6D Tool Pose를 추정했습니다. 관련 등록특허 KR 10-2694987의 제1발명자입니다.">
+<meta name="description" content="부품의 CAD 모델 없이 조립에 필요한 6D Tool Pose를 추정했습니다. 이 방법에 관한 등록특허의 제1발명자입니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CAD-Free Assembly, Jaewoo Choi">
-<meta property="og:description" content="저장한 RGB-D와 실시간 2D 영상으로 조립 로봇의 목표 6D Tool Pose를 추정했습니다. 관련 등록특허 KR 10-2694987의 제1발명자입니다.">
+<meta property="og:description" content="부품의 CAD 모델 없이 조립에 필요한 6D Tool Pose를 추정했습니다. 이 방법에 관한 등록특허의 제1발명자입니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
@@ -40,34 +40,25 @@
 <p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 5월 · 경기도</p>
 <h1><span class="title-tail">CAD‑Free Assembly</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">부품의 CAD 모델 없이 조립에 필요한 6D Tool Pose를 추정했습니다. 관련 등록특허의 제1발명자입니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">기준 RGB‑D 영상과 실시간 2D 영상의 특징점을 매칭해 PnP로 두 좌표계 사이의 상대 Pose를 구했습니다. 카메라 보정값과 기준 Tool Pose를 적용해 목표 6D Tool Pose를 계산했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">부품의 CAD 모델 없이 조립에 필요한 6D Tool Pose를 추정했습니다. 이 방법에 관한 등록특허의 제1발명자입니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">Zivid로 촬영한 Reference의 3D Point와 RealSense로 촬영한 Target의 2D Keypoint를 매칭했습니다. PnP로 구한 Relative Pose와 Eye-to-Hand Calibration 결과를 이용해 목표 Tool Pose를 계산했습니다.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../../assets/frames/cad-room.jpg" aria-label="고정된 카메라로 부품을 인식하고 Gripper로 지그 위의 부품을 조립하는 로봇 팔."><source src="../../assets/video/cad-free-assembly.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>문제</h2>
-<p>부품의 CAD 모델 없이 로봇이 조립할 위치와 방향을 찾아야 했습니다. 조립 중 사용할 수 있는 2D 카메라 영상으로 목표 6D Tool Pose를 구했습니다.</p>
+<h2>Reference 촬영과 Robot Teaching</h2>
+<p>조립할 부품의 위치가 바뀌면 로봇이 접근할 위치와 방향도 달라집니다. 기준 작업에서 기록한 Tool Pose를 현재 장면으로 옮기기 위해 먼저 부품과 작업 공간을 촬영했습니다.</p>
+<p>Zivid로 부품만 촬영한 Object RGB-D와 조립 위치에 놓인 부품을 주변과 함께 촬영한 Scene RGB-D를 저장했습니다. 조립 자세를 Teaching하고 Robot Base 기준의 Tool Pose를 기록했습니다.</p>
 </section>
 <section>
-<h2>목표 자세 <span class="title-tail">추정과 등록특허</span></h2>
-<p>두 영상의 특징점을 매칭하고 로봇 기준 좌표계에서 목표 자세를 계산하는 과정을 구현했습니다. 등록특허 KR 10‑2694987의 발명자 2인 중 제1발명자이며 특허권자는 PLAIF입니다.</p>
+<h2>3D–2D 대응점으로 Relative Pose 추정</h2>
+<p>Target 장면은 RealSense RGB-D 카메라로 촬영했습니다. Reference의 Depth와 Camera Intrinsics로 특징점의 3D 좌표를 복원하고, Target의 RGB 영상에서 이에 대응하는 2D Keypoint를 찾았습니다.</p>
+<p>RANSAC으로 잘못된 대응점을 걸러내면서 PnP로 두 장면 사이의 회전과 이동을 추정했습니다.</p>
 </section>
 <section>
-<h2>구현</h2>
-<ol>
-<li>기준 RGB‑D 영상의 특징점을 실시간 2D 영상에서 찾았습니다.</li>
-<li>저장한 RGB‑D 영상의 깊이 정보로 특징점의 3D 좌표를 복원했습니다. 이 좌표와 실시간 영상의 2D 픽셀 좌표를 PnP에 입력해 현재 카메라에서 본 기준 좌표계의 상대 Pose를 구했습니다.</li>
-<li>Eye‑to‑Hand Calibration 결과와 기준 Tool Pose를 적용해 로봇 기준 좌표계의 목표 Tool Pose를 계산했습니다.</li>
-</ol>
-</section>
-<section>
-<h2>시스템 구성도</h2>
-<p>기준 RGB‑D는 미리 저장했습니다. 조립 중에는 2D 영상만 새로 받아 6D Tool Pose를 계산했습니다.</p>
-<figure class="arch"><img src="../../assets/figures/cad-free-system.png" width="2600" height="1040" alt="저장한 RGB-D와 현재 2D 영상의 특징점을 매칭하고 PnP로 상대 자세를 구합니다. 기준 Tool Pose와 카메라 보정값을 적용해 목표 6D Tool Pose를 계산합니다."><figcaption><a class="figure-view-link" href="../../assets/figures/cad-free-system.png">그림 크게 보기</a></figcaption></figure>
-</section>
-<section>
-  <h2>기준 촬영과 보정</h2>
-  <p>기준 물체와 장면의 RGB-D를 Zivid로 촬영하고 티칭한 Tool Pose를 함께 기록했습니다. 타깃 RGB는 RealSense에서 받았습니다. 여러 로봇 자세에서 ArUco Board Pose와 Tool Pose를 짝지어 Eye-to-Hand 보정으로 카메라에서 Robot Base로의 변환을 구했습니다.</p>
+<h2>Robot Base 기준의 목표 Tool Pose</h2>
+<p>Reference Tool Pose를 Zivid 좌표계로 표현한 뒤 추정한 Relative Pose를 적용해 RealSense 좌표계로 옮겼습니다. 마지막으로 <a href="ros-6d-vision.html">Eye-to-Hand Calibration</a> 결과를 적용해 Robot Base 기준의 목표 6D Tool Pose를 계산했습니다.</p>
+<figure class="arch"><a href="../../assets/figures/cad-free-system.png"><img src="../../assets/figures/cad-free-system.png" width="2600" height="1040" alt="Reference RGB-D에서 구한 3D 좌표와 Target RGB의 2D 픽셀을 이용한 PnP 및 Tool Pose 변환."></a><figcaption>그림의 Live 2D image는 RealSense RGB-D 중 특징점 매칭에 사용한 RGB 영상입니다.<a class="figure-view-link" href="../../assets/figures/cad-free-system.png">그림 크게 보기</a></figcaption></figure>
+<p>이 방법은 PLAIF의 등록특허 <a href="https://patents.google.com/patent/KR102694987B1/ko">KR 10‑2694987</a>에 포함되어 있습니다. 저는 발명자 두 명 중 제1발명자입니다.</p>
 </section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="strawberry-cultivation.html"><span class="dir quiet">이전</span>CES 2025 딸기 재배 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="bin-picking.html"><span class="dir quiet">다음</span>CAD‑Based Bin Picking</a></nav>
 </main>

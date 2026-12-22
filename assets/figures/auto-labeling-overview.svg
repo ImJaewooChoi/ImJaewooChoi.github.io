@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-labelledby="title desc">
   <title id="title">Auto-labeling project overview</title>
-  <desc id="desc">Three separate views of model training, video mask review and training data for the second RT-100 perception model.</desc>
+  <desc id="desc">Orchard footage, GPU mask tracking, corrections and captioned training data for the next RT-100 model.</desc>
   <style>
     text { font-family: Arial, Helvetica, sans-serif; fill: #162b38; }
     .heading { font-size: 32px; font-weight: 700; }
@@ -12,14 +12,14 @@
   </style>
   <rect width="1280" height="820" fill="#fff"/>
   <rect x="16" y="16" width="1248" height="232" rx="16" fill="#eff7f6"/>
-  <text class="heading" x="48" y="68">Training the lightweight video segmentation model</text>
+  <text class="heading" x="48" y="68">Collecting and labeling orchard footage</text>
   <path class="rule" d="M48 90H1232 M592 110V222"/>
-  <text class="tag" x="48" y="132">MASK SUPERVISION</text>
-  <text class="label" x="48" y="171">Frame-level annotations</text>
-  <text class="body" x="48" y="207">Match predicted masks to reviewed labels.</text>
-  <text class="tag" x="626" y="132">FEATURE DISTILLATION</text>
-  <text class="label" x="626" y="171">Teacher and student features</text>
-  <text class="body" x="626" y="207">Match Image Encoder and Memory Attention outputs.</text>
+  <text class="tag" x="48" y="132">FIELD RECORDING</text>
+  <text class="label" x="48" y="171">15 driving scenarios</text>
+  <text class="body" x="48" y="207">Season, weather, time of day and obstacles</text>
+  <text class="tag" x="626" y="132">LABELING GUIDE</text>
+  <text class="label" x="626" y="171">Instances and regions</text>
+  <text class="body" x="626" y="207">Separate individual objects from ground and foliage.</text>
   <rect x="16" y="268" width="1248" height="278" rx="16" fill="#f4f6f8"/>
   <text class="heading" x="48" y="320">Video mask propagation and review</text>
   <path class="rule" d="M48 342H1232"/>
@@ -35,7 +35,7 @@
   <path class="arrow" d="M1071 459V485H640V459 M630 469L640 459L650 469"/>
   <text class="body" text-anchor="middle" x="855" y="522">Restart tracking from the corrected frame</text>
   <rect x="16" y="566" width="1248" height="238" rx="16" fill="#eff7f6"/>
-  <text class="heading" x="48" y="618">Training data for the second RT-100 perception model</text>
+  <text class="heading" x="48" y="618">Training data for the next RT-100 perception model</text>
   <path class="rule" d="M48 640H1232 M592 660V778"/>
   <text class="tag" x="48" y="684">OBJECT CAPTION</text>
   <text class="label" x="48" y="726">One object</text>

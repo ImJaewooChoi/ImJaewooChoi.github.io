@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CES 2025 Strawberry Cultivation Robot, Jaewoo Choi</title>
-<meta name="description" content="The strawberry cultivation robot demonstrated transplanting, flower thinning and runner removal at CES 2025.">
+<meta name="description" content="The strawberry robot transplanted seedlings, thinned flowers and removed runners at CES 2025. The runner removal success rate rose from 75% to 89%, a gain of 14 percentage points.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="CES 2025 Strawberry Cultivation Robot, Jaewoo Choi">
-<meta property="og:description" content="The strawberry cultivation robot demonstrated transplanting, flower thinning and runner removal at CES 2025.">
+<meta property="og:description" content="The strawberry robot transplanted seedlings, thinned flowers and removed runners at CES 2025. The runner removal success rate rose from 75% to 89%, a gain of 14 percentage points.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
@@ -40,40 +40,32 @@
 <p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
 <h1>CES 2025 Strawberry <span class="title-tail">Cultivation Robot</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The strawberry cultivation robot demonstrated transplanting, flower thinning and runner removal at CES 2025.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I reviewed 3D trajectories reconstructed with ORB-SLAM3, synchronized video with TCP poses and gripper widths, and trained a diffusion policy for each task. The team handled on-robot inference integration, postprocessing and control.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The strawberry robot transplanted seedlings, thinned flowers and removed runners at CES 2025. The runner removal success rate rose from 75% to 89%, a gain of 14 percentage points.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I built training episodes from wrist camera footage and trained a separate diffusion policy for each task using RGB, estimated depth and robot state. The team handled inference integration, post-processing and control on the robot.</p></div></div>
 </div>
 </header>
 <figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../assets/frames/strawberry-booth.jpg" aria-label="Strawberry cultivation at the CES 2025 booth."><source src="../assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>Problem</h2>
-<p>The recordings showed a person moving a handheld gripper. They contained no robot commands, so I needed to recover the TCP pose and gripper width at each frame to train the policy.</p>
+<h2>When the gripper closed without a runner</h2>
+<p>From the wrist camera’s RGB image alone, it was hard to tell whether a runner was within reach. The fingers sometimes closed without grasping it. Similar misses occurred when handling seedlings and flowers. I added monocular depth estimates to the policy inputs for all three tasks to give the model a cue about the distance to the target.</p>
 </section>
 <section>
-<h2>Trajectories and <span class="title-tail">training data</span></h2>
-<p>I built a pipeline to recover and review trajectories from batches of demonstration videos. Within each continuous tracking segment, I paired observations through the current frame with the action sequence starting at that frame.</p>
+<h2>Setting up the tasks and collecting video</h2>
+<p>I helped build the fixtures and designed the data collection scenarios. For transplanting, I matched the heights of the seedling and transplant trays to the exhibition setup. For flower thinning, I designed supports to keep the model flowers from drooping.</p>
+<p>We operated a handheld gripper and recorded each task with its wrist camera. Before review, the collection contained 25,024 videos, including 7,502 for transplanting, 7,665 for flower thinning and 9,857 for runner removal.</p>
 </section>
 <section>
-<h2>Demonstration data and camera tracking</h2>
-<p>The team recorded each task with a wrist camera mounted on a handheld gripper. I calibrated the camera and IMU, mapped the workspace with ORB‑SLAM3 and used that map to recover the 6‑DoF camera trajectory for each recording.</p>
+<h2>Converting recordings into training episodes</h2>
+<p>I calibrated the camera and IMU and used ORB-SLAM3 to reconstruct the camera trajectory. For each frame, I applied the fixed camera-to-tool transform to compute the tool center point (TCP) pose. I interpolated the gripper width measured from the markers at the video frame timestamps.</p>
+<p>I discarded intervals where tracking failed and segments shorter than the minimum length. I made one episode from each remaining continuous segment, pairing the observation history with the subsequent actions in that episode.</p>
 </section>
 <section>
-<h2>Trajectory review and training episodes</h2>
-<p>I reviewed trajectory plots and excluded short segments and periods of tracking loss. Each remaining continuous segment became a training episode.</p>
-<p>I used the camera‑to‑gripper transform to convert camera poses to TCP poses and interpolated gripper widths at the video frame timestamps.</p>
+<h2>Adding a depth map to each observation</h2>
+<p>Before training, I ran Depth Pro on the recorded wrist camera frames in each episode. During operation, depth was estimated as the camera captured new frames. In both cases the policy received wrist RGB, an estimated depth map and the robot state.</p>
+<figure class="arch"><a href="../assets/figures/strawberry-policy.svg"><img src="../assets/figures/strawberry-policy.svg" width="1200" height="580" alt="Precomputed and live depth estimates enter the same policy observation alongside wrist RGB and robot state."></a><figcaption><a class="figure-view-link" href="../assets/figures/strawberry-policy.svg">View full diagram</a></figcaption></figure>
 </section>
 <section>
-<h2>Observation–action pairs and Diffusion Policy training</h2>
-<p>Within each episode, I paired wrist camera images and robot states through the current frame with a sequence of TCP poses and gripper widths starting at that frame. I trained a separate Diffusion Policy for each task using those pairs.</p>
-<p>The action denoising network uses visual features from the vision encoder and the robot state as conditioning inputs. At inference, the DDIM scheduler uses the network’s predictions to refine the action sequence step by step.</p>
-<figure class="arch"><img src="../assets/figures/strawberry-policy.png" width="2560" height="1010" alt="Diffusion Policy flow combining Wrist Camera RGB and robot state through observation conditioning. An action denoising network and DDIM scheduler produce an action sequence for action post-processing and robot control. The separate image shows a recorded demonstration trajectory."><figcaption><a class="figure-view-link" href="../assets/figures/strawberry-policy.png">View full‑size image</a></figcaption></figure>
-</section>
-<section>
-<h2>CES booth demonstration</h2>
-<p>At the booth, the robot ran a separate policy for each task. The team integrated inference with the robot, processed the predicted gripper motions and handled robot control.</p>
-</section>
-<section>
-  <h2>Demonstration dataset</h2>
-  <p>Before review, the dataset contained 25,024 demonstration videos: 7,502 planting, 7,665 thinning and 9,857 runner removal. I reviewed the recovered trajectories and checked gripper pose and width against the video timestamps.</p>
+<h2>Training three diffusion policies</h2>
+<p>I trained separate policies for transplanting, flower thinning and runner removal. Each predicted an action sequence of TCP poses and gripper widths over several time steps. The team integrated inference on the robot, post-processed the predicted actions and handled control.</p>
 </section>
 <nav class="pager" aria-label="Project navigation"><a href="auto-labeling.html"><span class="dir quiet">Previous</span>Auto‑Labeling &amp; Data Collection</a><a href="../index.html#work">All projects</a><a href="cad-free-assembly.html"><span class="dir quiet">Next</span>CAD‑Free Assembly</a></nav>
 </main>

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Auto-Labeling · 데이터 수집, Jaewoo Choi</title>
-<meta name="description" content="과수원 주행 시나리오 15개를 작성하고 직접 촬영했습니다. 미국 현장에서는 트랙터 주행 영상을 수집하고 작업 대상과 인접 Windrow를 구분하는 기준을 정했습니다.">
+<meta name="description" content="영상 기반 레이블링 도입 후 팀 집계 기준으로 이미지 한 장당 작업비가 85% 이상 줄었습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Auto-Labeling · 데이터 수집, Jaewoo Choi">
-<meta property="og:description" content="과수원 주행 시나리오 15개를 작성하고 직접 촬영했습니다. 미국 현장에서는 트랙터 주행 영상을 수집하고 작업 대상과 인접 Windrow를 구분하는 기준을 정했습니다.">
+<meta property="og:description" content="영상 기반 레이블링 도입 후 팀 집계 기준으로 이미지 한 장당 작업비가 85% 이상 줄었습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/auto-labeling.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/auto-labeling.html">
@@ -40,58 +40,31 @@
 <p class="meta quiet">Daedong AILab, 책임연구원, 2024년 5월–현재 · 서울</p>
 <h1>Auto‑Labeling · <span class="title-tail">데이터 수집</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">과수원 주행 시나리오 15개를 작성하고 직접 촬영했습니다. 미국 현장에서는 트랙터 주행 영상을 수집하고 작업 대상과 인접 Windrow를 구분하는 기준을 정했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">과수원 데이터 수집과 레이블링을 주도했습니다. Feature Distillation으로 경량 Video Segmentation 모델을 개발하고 GPU 기반 Mask Propagation과 수정한 프레임부터의 Re-tracking을 구현했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">영상 기반 레이블링 도입 후 팀 집계 기준으로 이미지 한 장당 작업비가 85% 이상 줄었습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">과수원 섭외와 계약부터 현장 촬영과 레이블링까지 주도했습니다. 기존 추적 모델의 TensorRT 추론과 GPU 기반 Mask Propagation을 구현하고 작업자 관리와 제출 데이터 검수를 맡았습니다.</p></div></div>
 </div>
 </header>
 <figure class="film landscape"><video width="944" height="528" muted playsinline controls preload="metadata" poster="../../assets/frames/auto-labeling-canvas.jpg" aria-label="과수원 주행 영상에서 물체별 마스크를 다음 프레임으로 전파하는 모습."><source src="../../assets/video/auto-labeling.mp4" type="video/mp4"></video></figure>
 <section>
-<h2>문제</h2>
-<p>과수원 통로에 상자 두 개가 놓여 있다면 같은 종류라도 각각 다른 마스크가 필요합니다. 주행 중 상자가 잠시 가려졌다가 다시 나타나도 모델은 원래 지정한 상자를 계속 추적해야 합니다.</p>
+<h2>추적 대상이 바뀌는 프레임부터 수정하기</h2>
+<p>과수원 통로에 같은 종류의 상자가 두 개 있으면 상자마다 별도 Mask가 필요합니다. 한 상자가 잠시 가려진 뒤 다른 상자로 Mask가 옮겨가면, 작업자가 오류가 시작된 프레임부터 바로잡을 수 있어야 합니다.</p>
+<p>프론트엔드 엔지니어와 대상 지정, Mask 수정, Re-tracking 기능을 정의했습니다. 작업자가 점이나 기존 Mask로 대상을 지정하면 GPU에서 후속 프레임으로 Mask를 전파합니다. 경계를 수정한 프레임에서는 수정한 Mask로 추적을 다시 시작합니다.</p>
+<figure class="arch"><a href="../../assets/figures/auto-labeling-overview.svg"><img src="../../assets/figures/auto-labeling-overview.svg" width="1280" height="820" alt="대상 지정과 Mask 전파, 작업자의 수정과 검수, 후속 모델용 Caption 데이터 구성 과정."></a><figcaption><a class="figure-view-link" href="../../assets/figures/auto-labeling-overview.svg">그림 크게 보기</a></figcaption></figure>
 </section>
 <section>
-<h2>과수원 선정과 <span class="title-tail">수집 시나리오</span></h2>
-<p>QGIS로 후보지를 추리고 현장에서 통로 폭을 실측했습니다. 계절·날씨·시간대·장애물 유형을 조합해 주행 시나리오 15개를 작성했습니다. 통로에 놓인 의자와 책상, 치우지 않은 비료 포대, 수확철 반사판과 나무 그늘이 있는 구간을 직접 촬영했습니다.</p>
+<h2>추론과 검수</h2>
+<p>기존 영상 추적 모델을 레이블링 도구에 연동하고 입력 해상도별로 TensorRT 추론 성능을 비교했습니다. 같은 프레임에서 대상을 다시 지정할 때는 Image Feature를 재사용했습니다. Backend 팀은 모델 서빙과 배포를 맡았습니다.</p>
+<p>작업자가 제출한 Mask의 경계와 다음 프레임에서 같은 객체를 추적하는지 확인했습니다. 사람과 상자는 개별 객체로, 비포장 노면과 식생은 영역 단위로 구분했습니다. 멀리 있는 숲의 Mask가 앞쪽 과수까지 덮으면 가까운 나무를 숲 영역에서 제외하도록 했습니다.</p>
 </section>
 <section>
-<h2>북미 Tractor Windrow 데이터 수집</h2>
-<p>미국 현장에서 트랙터의 전방 주행 영상을 수집했습니다. 건초가 여러 줄로 나란히 놓인 장면에서 트랙터가 작업할 Windrow와 옆줄을 구분하는 기준을 정했습니다.</p>
+<h2>과수원 주행 시나리오와 북미 Windrow 데이터</h2>
+<p>QGIS로 후보지를 추리고 현장에서 통로 폭을 측정한 뒤 과수원 섭외와 계약을 직접 진행했습니다. 계절·날씨·시간대·장애물을 조합해 주행 시나리오 15개를 설계했습니다. 통로에 남은 비료 포대, 의자와 책상, 수확철 반사판이 있는 구간을 촬영했습니다.</p>
+<p>미국에서는 트랙터의 전방 주행 영상을 수집했습니다. 건초가 여러 줄로 놓인 장면에서 작업 대상인 Windrow와 옆줄을 구분하는 기준을 정했습니다.</p>
 </section>
 <section>
-<h2>객체 분류와 레이블링 기준</h2>
-<p>사람과 상자는 개별 객체로, 비포장 노면과 식생은 영역 단위로 표시하도록 레이블링 가이드를 작성했습니다. 일부가 가려진 물체는 작업자가 대상을 식별할 수 있을 때만 표시하도록 했습니다.</p>
-<p>가이드에는 멀리 있는 숲의 마스크가 가까운 과수까지 덮은 검수 사례가 있습니다. 이 경우 숲의 마스크에서 앞쪽 과수 영역을 제외하도록 했습니다.</p>
+<h2>RT-100 후속 모델의 학습 데이터</h2>
+<p>상자의 색과 재질을 설명한 Object Caption은 검수한 개별 Mask에 연결했습니다. 작업자가 상자를 끌고 가는 동작을 설명한 Image Caption은 원본 프레임 전체에 연결했습니다. <a href="language-distilled-segmentation.html#captioning-voca-detection">후속 모델의 학습 구조</a>에서는 두 설명을 서로 다른 특징에 대응시켰습니다.</p>
 </section>
-<section>
-<h2>Mask Supervision과 Feature Distillation</h2>
-<p>경량 영상 분할 모델(Student)에 프레임별 마스크 지도와 Feature Distillation을 함께 적용했습니다. 각 프레임의 예측 마스크를 정답과 비교하고, 아래 두 모듈에서 교사 모델(Teacher)의 특징을 재현하도록 Student를 학습시켰습니다.</p>
-<ul>
-<li><strong>Image Encoder</strong>에서는 현재 프레임의 시각 특징을 맞췄습니다.</li>
-<li><strong>Memory Attention</strong>에서는 이전 프레임의 정보까지 반영한 특징을 맞췄습니다.</li>
-</ul>
-<figure class="arch"><img src="../../assets/figures/auto-labeling-overview.svg" width="1280" height="820" alt="프레임별 마스크 지도와 Feature Distillation, 마스크 전파와 검수, RT‑100 후속 학습 데이터 구성"><figcaption>위쪽은 경량 모델의 학습 방법, 가운데는 마스크 전파와 검수 절차, 아래쪽은 물체와 장면 설명을 학습 데이터에 연결한 방식입니다.
-<a class="figure-view-link" href="../../assets/figures/auto-labeling-overview.svg">그림 크게 보기</a></figcaption></figure>
-</section>
-<section>
-<h2>GPU 기반 Video Mask Propagation</h2>
-<p>작업자가 기준 프레임에서 상자를 클릭하면 제가 구현한 Preview API가 마스크를 반환합니다. 작업자가 경계를 확인하면 추적 모델이 GPU에서 같은 상자를 추적하며 후속 프레임의 마스크를 생성합니다.</p>
-<p>가림 뒤에 마스크가 옆 상자로 옮겨가면 작업자가 해당 프레임에서 원래 상자의 경계를 바로잡습니다. 수정한 마스크를 새 기준으로 삼아 그 프레임부터 다시 전파하도록 구현했습니다. TensorRT 추론과 마스크 후처리도 최적화했습니다.</p>
-<p>Backend 팀이 모델 Serving과 배포를 완료했고, 개발팀이 레이블링 UI를 구현했습니다.</p>
-</section>
-<section>
-<h2>RT‑100 후속 인식 모델의 학습 데이터</h2>
-<p>검수한 Instance Mask를 COCO Polygon 또는 RLE 형식으로 저장했습니다. <a href="language-distilled-segmentation.html#captioning-voca-detection">RT-100 후속 모델인 captioning_voca_detection</a>의 학습 데이터를 구성하기 위해 VLM으로 두 종류의 설명을 생성했습니다.</p>
-<p><strong>Object Caption</strong>은 개별 물체의 마스크에, <strong>Image Caption</strong>은 장면 전체를 담은 원본 이미지에 연결했습니다. 상자가 여러 개 보이는 한 프레임에서도 각 설명이 어느 상자를 가리키는지 마스크로 구분할 수 있습니다.</p>
-</section>
-<section>
-  <h2>데이터 수집과 검수</h2>
-  <p>과수원 데이터 759시간을 수집하여 15개 주행 시나리오를 작성하고 직접 촬영했습니다. 사람과 상자는 객체별로, 비포장 노면은 영역별로 표시하는 검수 기준을 적용했습니다. 미국에서는 트랙터 주행 영상을 촬영하고 작업 대상 건초 줄과 인접한 줄을 구분하는 기준을 정했습니다.</p>
-</section>
-<section>
-  <h2>프로젝트 운영과 측정</h2>
-  <p>영상 레이블링 자동화 프로젝트를 이끌어 추적 모델의 TensorRT 추론을 개발하고 대상 지정, Mask 수정, Re-tracking 기능을 정의했습니다. 작업자와 제출 데이터를 검수했습니다. DART 1008 Quality 측정은 1008×1008 입력에서 5.63 FPS, 177.76ms였습니다.</p>
-  <p>팀 집계에서 영상 기반 레이블링 도입 뒤 이미지 한 장당 작업비는 약 1,500원에서 약 200원으로 85% 이상 줄었습니다.</p>
-  </section>
-  <nav class="pager" aria-label="프로젝트 탐색"><a href="language-distilled-segmentation.html"><span class="dir quiet">이전</span>RT‑100 자율주행 운반·제초 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="strawberry-cultivation.html"><span class="dir quiet">다음</span>CES 2025 딸기 재배 로봇</a></nav>
+<nav class="pager" aria-label="프로젝트 탐색"><a href="language-distilled-segmentation.html"><span class="dir quiet">이전</span>RT‑100 자율주행 운반·제초 로봇</a><a href="../index.html#work">전체 프로젝트</a><a href="strawberry-cultivation.html"><span class="dir quiet">다음</span>CES 2025 딸기 재배 로봇</a></nav>
 </main>
 <script>
 window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", function (event) {

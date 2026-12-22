@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eye-to-Hand Calibration 자동화, Jaewoo Choi</title>
-<meta name="description" content="Eye-to-Hand Calibration을 자동화했습니다. ArUco Board를 촬영하고 Robot Pose를 수집해 Camera-to-Robot Transform을 계산하는 프로그램을 단일 실행 파일로 배포했습니다.">
+<meta name="description" content="ArUco Board 촬영부터 카메라와 Robot Base 사이의 좌표 변환 계산까지 자동화한 프로그램을 단일 실행 파일로 현장에 배포했습니다.">
 <meta name="author" content="Jaewoo Choi">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="Eye-to-Hand Calibration 자동화, Jaewoo Choi">
-<meta property="og:description" content="Eye-to-Hand Calibration을 자동화했습니다. ArUco Board를 촬영하고 Robot Pose를 수집해 Camera-to-Robot Transform을 계산하는 프로그램을 단일 실행 파일로 배포했습니다.">
+<meta property="og:description" content="ArUco Board 촬영부터 카메라와 Robot Base 사이의 좌표 변환 계산까지 자동화한 프로그램을 단일 실행 파일로 현장에 배포했습니다.">
 <link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
 <link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/ros-6d-vision.html">
 <link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/ros-6d-vision.html">
@@ -40,21 +40,17 @@
 <p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 5월 · 경기도</p>
 <h1>Eye‑to‑Hand <span class="title-tail">Calibration 자동화</span></h1>
 <div class="summary-block">
-<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">ArUco Board 촬영부터 카메라와 로봇 간 좌표 변환 계산까지 자동화한 프로그램을 단일 실행 파일로 현장에 배포했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">Board Pose와 Robot Tool Pose를 짝지어 보정값을 계산하고 세션이 중단되면 저장한 Pose 쌍으로 재개할 수 있도록 구현했습니다.</p></div></div>
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">ArUco Board 촬영부터 카메라와 Robot Base 사이의 좌표 변환 계산까지 자동화한 프로그램을 단일 실행 파일로 현장에 배포했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">Board Pose와 Tool Pose를 쌍으로 저장하고, 작업이 중단되면 저장한 데이터부터 수집을 이어갈 수 있도록 구현했습니다.</p></div></div>
 </div>
 </header>
 
 <section>
-<h2>문제</h2>
-<p>로봇 외부에 고정한 카메라의 측정값을 로봇 기준 좌표계로 변환하려면 Calibration이 필요합니다. 촬영과 Pose 기록을 자동화해 현장에서 반복 사용할 수 있게 했습니다.</p>
+<h2>카메라와 로봇이 기록한 Pose 연결</h2>
+<p>로봇 외부에 고정한 카메라에서 얻은 위치와 방향을 로봇 제어에 쓰려면 두 좌표계 사이의 변환이 필요합니다. 로봇을 여러 자세로 움직이며 ArUco Board를 촬영하고, 영상에서 추정한 Board Pose와 촬영 직후 수신한 Tool Pose를 짝지어 저장했습니다.</p>
 </section>
 <section>
-<h2>구현</h2>
-<ol>
-<li>수집 요청마다 ArUco Board를 촬영했습니다. 영상에서 추정한 Board Pose를 그다음에 수신한 Robot Tool Pose와 짝지었습니다.</li>
-<li>모은 Pose 쌍을 Batch Solver에 입력해 카메라 좌표를 로봇 좌표로 변환하는 행렬을 계산했습니다.</li>
-<li>기록 모드에서는 촬영 데이터와 Pose 쌍을 저장해 중단된 세션을 이어갈 수 있도록 했습니다. 보정이 끝나면 최종 변환 행렬을 저장했습니다.</li>
-</ol>
+<h2>보정값 계산과 수집 재개</h2>
+<p>수집한 Pose 쌍을 Batch Solver에 입력해 카메라 좌표를 Robot Base 기준으로 변환하는 행렬을 계산했습니다. 작업 도중 수집이 중단되면 저장한 촬영 데이터와 Pose 쌍을 불러와 이어서 진행할 수 있습니다. 보정값은 <a href="cad-free-assembly.html">조립</a>과 <a href="bin-picking.html">Bin Picking</a>의 목표 Pose 변환에 사용했습니다.</p>
 </section>
 <nav class="pager" aria-label="프로젝트 탐색"><a href="bin-picking.html"><span class="dir quiet">이전</span>CAD‑Based Bin Picking</a><a href="../index.html#work">전체 프로젝트</a><a href="license-plate.html"><span class="dir quiet">다음</span>차량 번호판 인식</a></nav>
 </main>
