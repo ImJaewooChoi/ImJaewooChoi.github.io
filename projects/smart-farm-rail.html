@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html id="top" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Farm Monitoring Robot, Jaewoo Choi</title>
+<meta name="description" content="I reconstructed the 3D centerline of greenhouse rails under foliage and sent the controller a target pose in the odom frame for each docking stage.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Smart Farm Monitoring Robot, Jaewoo Choi">
+<meta property="og:description" content="I reconstructed the 3D centerline of greenhouse rails under foliage and sent the controller a target pose in the odom frame for each docking stage.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/smart-farm-rail.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/smart-farm-rail.html">
+<link rel="icon" href="../favicon.svg?v=jw" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css?v=7">
+<script defer src="../assets/js/site.js?v=2"></script>
+<script async src="../assets/js/analytics.js"></script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="wrap bar">
+<a class="brand" href="../index.html" aria-label="Jaewoo Choi — Home"><svg class="jw" width="72" height="32" viewBox="0 0 72 32" aria-hidden="true"><path fill="currentColor" d="M9 1H23V20C23 27 19 31 11 31C4 31 0 27 0 20V18H8V20C8 23 9 24 11.5 24S15 23 15 20V8H9Z M24 1H32L36 20L41 1H48L53 20L57 1H65L57 31H49L44.5 14L40 31H32Z"/><path fill="#ef501c" d="M64 24H71V31H64Z"/></svg></a>
+<nav id="menu" aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#record">Patent &amp; awards</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="smart-farm-rail.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/smart-farm-rail.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+<a class="contact" href="../index.html#contact">Contact<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<button class="toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+</div></header>
+<main class="wrap" id="content">
+<div class="crumb"><a href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>All projects</a><span>01 / 08</span></div>
+<div class="overview vertical">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
+<h1>Smart Farm Monitoring Robot</h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I reconstructed the 3D centerline of greenhouse rails under foliage and sent the controller a target pose in the odom frame for each docking stage.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I developed a model that predicts the visible mask, amodal mask and centerline. I reconstructed visible sections using stereo depth and occluded sections using ray–plane intersections.</p></div></div>
+</div>
+</header>
+<figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../assets/frames/smart-farm-drive.jpg?v=rail02" aria-label="A robot on greenhouse rails."><source src="../assets/video/smart-farm-drive.mp4?v=rail02" type="video/mp4"></video></figure>
+</div>
+<div class="detail">
+<nav class="contents" aria-label="Contents"><b>In this project</b><a href="#sec-1"><span>01</span>When leaves hide the rails</a>
+<a href="#sec-2"><span>02</span>Recovering the centerline through gaps</a>
+<a href="#sec-3"><span>03</span>Checking the geometry and delivering docking poses</a>
+</nav>
+<div class="article"><section id="sec-1">
+<h2>When leaves hide the rails</h2>
+<p>To enter the greenhouse heating pipe rails, the robot needs to locate the entrance and determine which way the rails run. At occluded pixels, stereo depth measures the distance to the leaves. Unprojecting those measurements bends the reconstructed centerline toward the foliage.</p>
+</section>
+<section id="sec-2">
+<h2>Recovering the centerline through gaps</h2>
+<p>I first predicted the visible rail mask from RGB. I combined its features and pixel probabilities with features from the full image to predict an amodal mask and a centerline extending through occlusions.</p>
+<p>I used stereo depth where the rails were visible. I fitted the floor plane with RANSAC using points outside the rails and estimated pipe height from the visible sections. For each occluded centerline pixel, I intersected the camera ray with a plane at that height.</p>
+</section>
+<section id="sec-3">
+<h2>Checking the geometry and delivering docking poses</h2>
+<p>I fitted the straight sections to estimate the rail center, heading and gauge, giving the reconstructed points less weight than the measured ones. I fitted a semicircle to the entrance to find the apex of the U-bend.</p>
+<p>I checked parallelism and gauge, then interpolated odometry at the image capture time to account for motion during inference. I computed target poses for each docking stage in the odom frame and sent them to the controller.</p>
+</section></div>
+</div>
+<nav class="pager" aria-label="Project navigation"><span></span><a class="all" href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>Projects</a><a class="next" href="language-distilled-segmentation.html"><small>Next</small>RT-100 Orchard Robot</a></nav>
+</main>
+<footer><div class="wrap foot"><a class="foot-name" href="../index.html">Jaewoo Choi <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="totop" href="#top">Back to top <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m7 7-7-7-7 7"/></svg></a></div></footer>
+</body></html>

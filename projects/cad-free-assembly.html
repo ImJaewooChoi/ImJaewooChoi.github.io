@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html id="top" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-Free Assembly, Jaewoo Choi</title>
+<meta name="description" content="I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first-listed inventor on the patent for this method.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CAD-Free Assembly, Jaewoo Choi">
+<meta property="og:description" content="I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first-listed inventor on the patent for this method.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/cad-free-assembly.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/cad-free-assembly.html">
+<link rel="icon" href="../favicon.svg?v=jw" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css?v=7">
+<script defer src="../assets/js/site.js?v=2"></script>
+<script async src="../assets/js/analytics.js"></script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="wrap bar">
+<a class="brand" href="../index.html" aria-label="Jaewoo Choi — Home"><svg class="jw" width="72" height="32" viewBox="0 0 72 32" aria-hidden="true"><path fill="currentColor" d="M9 1H23V20C23 27 19 31 11 31C4 31 0 27 0 20V18H8V20C8 23 9 24 11.5 24S15 23 15 20V8H9Z M24 1H32L36 20L41 1H48L53 20L57 1H65L57 31H49L44.5 14L40 31H32Z"/><path fill="#ef501c" d="M64 24H71V31H64Z"/></svg></a>
+<nav id="menu" aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#record">Patent &amp; awards</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="cad-free-assembly.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/cad-free-assembly.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+<a class="contact" href="../index.html#contact">Contact<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<button class="toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+</div></header>
+<main class="wrap" id="content">
+<div class="crumb"><a href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>All projects</a><span>05 / 08</span></div>
+<div class="overview">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, Jan. 2023–May 2024 · Gyeonggi, Korea</p>
+<h1><span class="title-tail">CAD‑Free Assembly</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">I estimated the 6D tool pose for assembly without a CAD model of the part. I am the first-listed inventor on the patent for this method.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I matched 3D reference points from Zivid to 2D keypoints in a RealSense target image. I combined the relative pose from PnP with eye-to-hand calibration to compute the target tool pose.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../assets/frames/cad-room.jpg" aria-label="Robot arm with a gripper assembling a part on a fixture, seen by a camera fixed on a stand."><source src="../assets/video/cad-free-assembly.mp4" type="video/mp4"></video></figure>
+</div>
+<div class="detail">
+<nav class="contents" aria-label="Contents"><b>In this project</b><a href="#sec-1"><span>01</span>Recording the reference and teaching the robot</a>
+<a href="#sec-2"><span>02</span>Estimating relative pose from 3D–2D correspondences</a>
+<a href="#sec-3"><span>03</span>Computing the target pose in the robot base frame</a>
+</nav>
+<div class="article"><section id="sec-1">
+<h2>Recording the reference and teaching the robot</h2>
+<p>When the part moves, the robot needs a new approach position and orientation. To transfer the taught tool pose to the current scene, I first recorded the part and its surroundings.</p>
+<p>I captured the <span class="keep">RGB-D</span> reference with a Zivid camera, taught the robot the connector assembly pose and recorded the tool pose in the robot base frame.</p>
+</section>
+<section id="sec-2">
+<h2>Estimating relative pose from 3D–2D correspondences</h2>
+<p>I captured the target scene with a RealSense <span class="keep">RGB-D</span> camera. I used reference depth and camera intrinsics to recover the 3D coordinates of reference keypoints and found their 2D matches in the RGB channel of the target frame.</p>
+<p>I used PnP with RANSAC to estimate the rotation and translation between the scenes while rejecting mismatched keypoints.</p>
+</section>
+<section id="sec-3">
+<h2>Computing the target pose in the robot base frame</h2>
+<p>I expressed the reference tool pose in the Zivid frame and applied the estimated relative pose to move it into the RealSense frame. I then used <a href="ros-6d-vision.html">eye-to-hand calibration</a> to compute the target 6D tool pose in the robot base frame.</p>
+<figure class="arch"><a href="../assets/figures/cad-free-system.png"><img src="../assets/figures/cad-free-system.png" width="2600" height="1040" alt="PnP uses 3D points from the reference RGB-D frame and 2D points from the target RGB image. The resulting relative pose transfers the taught tool pose."></a><figcaption>“Live 2D image” refers to the RGB channel of the RealSense RGB-D capture.<a class="figure-view-link" href="../assets/figures/cad-free-system.png">View full diagram</a></figcaption></figure>
+<p>PLAIF holds Korean patent <a href="https://patents.google.com/patent/KR102694987B1/en">KR 10‑2694987</a> for this method. I am the first of the two listed inventors.</p>
+</section></div>
+</div>
+<nav class="pager" aria-label="Project navigation"><a class="prev" href="strawberry-cultivation.html"><small>Previous</small>CES 2025 Strawberry Harvesting Robot</a><a class="all" href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>Projects</a><a class="next" href="bin-picking.html"><small>Next</small>CAD-Based Bin Picking</a></nav>
+</main>
+<footer><div class="wrap foot"><a class="foot-name" href="../index.html">Jaewoo Choi <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="totop" href="#top">Back to top <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m7 7-7-7-7 7"/></svg></a></div></footer>
+</body></html>

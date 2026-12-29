@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html id="top" lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAD-Based Bin Picking, Jaewoo Choi</title>
+<meta name="description" content="겹쳐 쌓인 부품을 Instance Mask로 구분하고 부품마다 6D Pick Pose를 추정했습니다.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CAD-Based Bin Picking, Jaewoo Choi">
+<meta property="og:description" content="겹쳐 쌓인 부품을 Instance Mask로 구분하고 부품마다 6D Pick Pose를 추정했습니다.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/bin-picking.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/bin-picking.html">
+<link rel="icon" href="../../favicon.svg?v=jw" type="image/svg+xml">
+
+<link rel="stylesheet" href="../../assets/css/site.css?v=7">
+<script defer src="../../assets/js/site.js?v=2"></script>
+<script async src="../../assets/js/analytics.js"></script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header class="topbar">
+<div class="wrap bar">
+<a class="brand" href="../index.html" aria-label="최재우 — 홈"><svg class="jw" width="72" height="32" viewBox="0 0 72 32" aria-hidden="true"><path fill="currentColor" d="M9 1H23V20C23 27 19 31 11 31C4 31 0 27 0 20V18H8V20C8 23 9 24 11.5 24S15 23 15 20V8H9Z M24 1H32L36 20L41 1H48L53 20L57 1H65L57 31H49L44.5 14L40 31H32Z"/><path fill="#ef501c" d="M64 24H71V31H64Z"/></svg></a>
+<nav id="menu" aria-label="목차">
+<a href="../index.html#work">프로젝트</a>
+<a href="../index.html#experience">경력</a>
+<a href="../index.html#record">특허와 수상</a>
+<a href="../index.html#education">학력</a>
+</nav>
+<span class="lang" role="group" aria-label="언어"><a href="../../projects/bin-picking.html" hreflang="en" lang="en" data-lang="en" title="English">EN</a><span aria-hidden="true">/</span><a href="bin-picking.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어" aria-current="true">KO</a></span>
+<a class="contact" href="../index.html#contact">연락처<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<button class="toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+</div></header>
+<main class="wrap" id="content">
+<div class="crumb"><a href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>전체 프로젝트</a><span>06 / 08</span></div>
+<div class="overview">
+<header class="page-header">
+<p class="meta quiet">PLAIF, Computer Vision Engineer, 2023년 1월–2024년 5월 · 경기도</p>
+<h1>CAD‑Based <span class="title-tail">Bin Picking</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">결과</span><p class="kv-v">겹쳐 쌓인 부품을 Instance Mask로 구분하고 부품마다 <span class="keep">6D Pick Pose를</span> 추정했습니다.</p></div><div class="kv-row"><span class="kv-k role-k">담당 업무</span><p class="kv-v role-v">부품별 pointcloud와 CAD Template을 PCA로 초기 정렬하고 ICP로 정합했습니다. Fitness와 Inlier RMSE를 함께 확인해 Pick Pose 후보를 선별했습니다.</p></div></div>
+</div>
+</header>
+<figure class="film landscape"><video width="1280" height="720" muted playsinline controls preload="metadata" poster="../../assets/frames/bin-arm.jpg" aria-label="CAD-Based Bin Picking을 수행하는 협동로봇 팔."><source src="../../assets/video/bin-picking.mp4" type="video/mp4"></video></figure>
+</div>
+<div class="detail">
+<nav class="contents" aria-label="본문 목차"><b>목차</b><a href="#sec-1"><span>01</span>카메라에 보이는 표면으로 CAD Template 구성</a>
+<a href="#sec-2"><span>02</span>Instance Mask에서 6D Pick Pose까지</a>
+<a href="#sec-3"><span>03</span>Fitness와 Inlier RMSE를 함께 보는 이유</a>
+</nav>
+<div class="article"><section id="sec-1">
+<h2>카메라에 보이는 표면으로 CAD Template 구성</h2>
+<p>같은 종류의 부품이라도 용기에 놓인 방향에 따라 보이는 표면이 달라집니다. CAD에 정의한 Pick Pose마다 모델을 해당 Pick Frame으로 변환하고 여러 시점에서 보이는 표면을 모아 Template을 만들었습니다.</p>
+</section>
+<section id="sec-2">
+<h2>Instance Mask에서 6D Pick Pose까지</h2>
+<p>Instance Segmentation 모델을 학습하고, 각 Mask 안의 Depth로 부품별 pointcloud를 구성했습니다. PCA로 CAD Template과 pointcloud를 초기 정렬한 뒤 ICP로 정합 오차를 줄였습니다.</p>
+<figure class="arch"><a href="../../assets/figures/bin-picking-system.png"><img src="../../assets/figures/bin-picking-system.png" width="2640" height="1320" alt="부품별 pointcloud를 CAD Template에 정합하고 두 품질 기준을 통과한 Pick Pose를 Robot Base 좌표계로 변환하는 과정."></a><figcaption><a class="figure-view-link" href="../../assets/figures/bin-picking-system.png">그림 크게 보기</a></figcaption></figure>
+</section>
+<section id="sec-3">
+<h2>Fitness와 Inlier RMSE를 함께 보는 이유</h2>
+<p>표면의 일부만 일치해도 그 부분의 오차는 작을 수 있습니다. 그래서 대응점이 얼마나 많이 확보됐는지를 나타내는 Fitness와 대응점 사이의 오차인 Inlier RMSE를 함께 확인했습니다. 두 기준을 통과한 Pick Pose를 <a href="ros-6d-vision.html">Eye-to-Hand Calibration</a> 결과로 Robot Base 좌표계로 변환했습니다.</p>
+</section></div>
+</div>
+<nav class="pager" aria-label="프로젝트 탐색"><a class="prev" href="cad-free-assembly.html"><small>이전 프로젝트</small>CAD-Free Assembly</a><a class="all" href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>전체 목록</a><a class="next" href="ros-6d-vision.html"><small>다음 프로젝트</small>Eye-to-Hand Calibration 자동화</a></nav>
+</main>
+<footer><div class="wrap foot"><a class="foot-name" href="../index.html">최재우 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="totop" href="#top">맨 위로 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m7 7-7-7-7 7"/></svg></a></div></footer>
+</body></html>

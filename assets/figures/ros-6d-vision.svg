@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+ <title>Eye-to-hand calibration — camera and marker board schematic</title>
+ <defs>
+  <linearGradient id="bg" x2=".9" y2=".8"><stop stop-color="#edf1ef"/><stop offset="1" stop-color="#bccdcf"/></linearGradient>
+  <linearGradient id="body" x2="0" y2="1"><stop stop-color="#55626a"/><stop offset=".39" stop-color="#303940"/><stop offset="1" stop-color="#1b232d"/></linearGradient>
+  <linearGradient id="barrel" x1="0" y1=".12" x2=".23" y2="1"><stop stop-color="#151c21"/><stop offset=".18" stop-color="#67747f"/><stop offset=".29" stop-color="#434f58"/><stop offset=".5" stop-color="#2a353d"/><stop offset=".85" stop-color="#111519"/><stop offset="1" stop-color="#35414b"/></linearGradient>
+  <linearGradient id="plane"><stop stop-color="#ef531c" stop-opacity=".32"/><stop offset="1" stop-color="#f5702b" stop-opacity=".05"/></linearGradient>
+  <radialGradient id="lens" cx=".62" cy=".44"><stop stop-color="#040b16"/><stop offset=".58" stop-color="#162935"/><stop offset=".77" stop-color="#6b8e92"/><stop offset=".8" stop-color="#35454d"/><stop offset="1" stop-color="#15191e"/></radialGradient>
+  <pattern id="grid" patternUnits="userSpaceOnUse" width="70" height="35"><path d="M0 0 70 35M0 35 70 0" stroke="#577176" opacity=".15" fill="none"/></pattern>
+  <filter id="blur" x="-30%" y="-120%" width="170%" height="340%"><feGaussianBlur stdDeviation="13"/></filter>
+  <g id="m" fill="#19212a"><path d="M0 0h56v56H0z"/><path fill="#fff" d="M8 8h8v16H8zM24 16h16v8H24zM40 8h8v8h-8zM8 40h8v8H8zM16 32h16v8H16zM40 32h8v16H32v-8h8z"/></g>
+  <g id="n"><path fill="#19212a" d="M0 0h56v56H0z"/><path fill="#fff" d="M8 8h16v8H8zM32 8h8v8h-8zM16 24h8v8h-8zM32 24h16v8h-8v8h-8zM8 32h8v16H8zM24 40h8v8h-8zM40 40h8v8h-8z"/></g>
+  <g id="row"><use href="#m"/><use href="#n" x="72"/><use href="#m" transform="translate(200 56) rotate(180)"/><use href="#n" transform="translate(272 0) rotate(90)"/></g>
+ </defs>
+ <rect width="960" height="540" fill="url(#bg)"/><path d="M0 0h960v540H0z" fill="url(#grid)"/>
+ <g opacity=".23" fill="#405762" filter="url(#blur)"><ellipse cx="294" cy="435" rx="170" ry="28"/><ellipse cx="692" cy="433" rx="161" ry="39"/></g>
+ <path d="M553 71 568 65 822 146 822 477 806 484 553 398Z" fill="#44535c"/>
+ <path d="M553 71 568 65 822 146 806 152Z" fill="#aab3bb"/>
+ <g transform="matrix(.86 .28 0 1.1 553 71)">
+  <rect width="296" height="298" fill="#fafaf6"/>
+  <use href="#row" x="12" y="13"/><use href="#row" transform="translate(284 85) scale(-1 1)"/>
+  <use href="#row" transform="translate(12 213) scale(1 -1)"/><use href="#row" transform="translate(284 285) rotate(180)"/>
+ </g>
+ <path fill="url(#plane)" d="M375 258 553 71 808 154 808 482 553 399Z"/>
+ <path d="M375 258 553 71M375 258 808 154M375 258 808 482M375 258 553 399" fill="none" stroke="#df541d" stroke-width="2" stroke-dasharray="7 7"/>
+ <path d="M110 410 221 367 333 408v21l-111 45-112-41Z" fill="#303b43"/><path d="M110 410 221 367 333 408 222 453Z" fill="#677781"/>
+ <path d="M197 287h52v125q-22 13-52 0Z" fill="url(#barrel)"/>
+ <path d="m115 204 132-46 89 37v127l-132 53-89-41Z" fill="url(#body)"/><path d="m115 204 132-46 89 37-132 48Z" fill="#819099"/><path d="m204 243 132-48v127l-132 53Z" fill="#202830"/>
+ <path d="m116 211 88 38v9l-88-37Z" fill="#ff6924"/><path stroke="#151b21" stroke-width="6" d="M130 245v54m10-50v54m10-50v54m10-50v54m10-50v54"/>
+ <g transform="translate(280 274) rotate(-15)"><path d="M0-56h77V56H0C-61 56-61-56 0-56Z" fill="url(#barrel)"/>
+ <g stroke="#111920" fill="none" stroke-width="3"><path d="M18-56C-42-56-42 56 18 56M27-56C-33-56-33 56 27 56M36-56C-24-56-24 56 36 56M45-56C-15-56-15 56 45 56M54-56C-6-56-6 56 54 56"/></g>
+ <ellipse cx="77" rx="42" ry="56" fill="#141d26" stroke="#556069" stroke-width="3"/><ellipse cx="77" rx="34" ry="46" fill="url(#lens)" stroke="#869296"/><ellipse cx="72" cy="-19" rx="12" ry="6" fill="#c6ecf9" opacity=".65"/></g>
+ <path d="M357 254 680 276" stroke="#ff5a1e" stroke-width="3" stroke-dasharray="10 6"/><circle cx="680" cy="276" r="12" fill="none" stroke="#ff5116" stroke-width="4"/>
+ <g stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M553 400v-88m-9 14 9-14 9 14" stroke="#0077aa"/><path d="m553 400 87 29-16-14m16 14-20 3" stroke="#ec4e12"/><path d="m553 400-78 33 17-18m-17 18 23 2" stroke="#127561"/></g>
+</svg>

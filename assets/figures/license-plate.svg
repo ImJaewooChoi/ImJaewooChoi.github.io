@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+ <title>License plate recognition — illustrative detection and character boxes</title>
+ <defs>
+  <linearGradient id="car" x2=".04" y2="1"><stop stop-color="#11161a"/><stop offset=".22" stop-color="#485058"/><stop offset=".28" stop-color="#697178"/><stop offset=".33" stop-color="#292d32"/><stop offset=".72" stop-color="#1d2428"/><stop offset=".85" stop-color="#474c52"/><stop offset=".87" stop-color="#616669"/><stop offset="1" stop-color="#1b2227"/></linearGradient>
+  <linearGradient id="light" x2="0" y2="1"><stop stop-color="#b81311"/><stop offset=".42" stop-color="#ff4b26"/><stop offset=".5" stop-color="#ffb784"/><stop offset=".68" stop-color="#fc230f"/><stop offset="1" stop-color="#8c100b"/></linearGradient>
+  <linearGradient id="white" x1="0" y1=".5" x2=".9" y2=".7"><stop stop-color="#b6bdc0"/><stop offset=".36" stop-color="#f9f8ec"/><stop offset=".6" stop-color="#fffff8"/><stop offset="1" stop-color="#b7c0c9"/></linearGradient>
+  <pattern id="stripes" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 1h6" stroke="#fff" opacity=".06"/></pattern>
+  <g id="lamp"><path d="M-25 95 190 138 133 262-25 229Z" fill="#160d0c" stroke="#0c1014" stroke-width="10"/><path d="m-25 115 190 36-37 77-156-40Z" fill="url(#light)"/><path d="m-25 153 150 32-16 31-135-29Z" fill="#4e1012"/></g>
+  <g id="box"><rect width="53" height="92" fill="#39aeb6" fill-opacity=".08" stroke="#268485" stroke-width="2"/></g>
+ </defs>
+ <path fill="url(#car)" d="M0 0h960v540H0z"/>
+ <path d="M0 40Q480 82 960 40V0H0Z" fill="#10181d"/>
+ <path d="M0 42Q480 87 960 42M0 429Q480 471 960 429" stroke="#8d9499" fill="none" stroke-width="2"/>
+ <path d="M0 260 136 283 191 405Q480 426 769 405L824 283 960 260" stroke="#121618" stroke-width="7" fill="none"/>
+ <path d="M175 201H785L717 370H243Z" fill="#121719"/><path d="M145 175H815L785 201H175Z" fill="#717b82"/>
+ <use href="#lamp"/><use href="#lamp" transform="translate(960) scale(-1 1)"/>
+ <rect x="240" y="218" width="480" height="139" rx="10" fill="url(#white)" stroke="#070a0c" stroke-width="9"/>
+ <g stroke="#404647" stroke-width="3" fill="#a0a4a3"><circle cx="265" cy="289" r="6"/><circle cx="695" cy="289" r="6"/></g>
+ <g transform="translate(289 242)"><use href="#box"/><use href="#box" x="60"/><use href="#box" x="120"/><use href="#box" x="210"/><use href="#box" x="270"/><use href="#box" x="330"/></g>
+ <g fill="none" stroke="#192026" stroke-width="11" stroke-linejoin="round">
+  <rect x="300" y="255" width="31" height="66" rx="13"/><path d="M391 275v-9q0-11-11-11h-9q-11 0-11 12v42q0 12 11 12h9q11 0 11-11v-9M420 327v-72h17q14 0 14 13v8q0 13-14 13h-17m17 0 16 35"/>
+  <rect x="510" y="255" width="31" height="66" rx="13"/><path d="M595 327v-72l-28 46h41m21-26v-7q0-13 13-13h6q13 0 13 13v4q0 9-14 22l-17 17v10h37"/></g>
+ <rect width="960" height="540" fill="url(#stripes)"/>
+ <path d="M218 193H742V382H218Z" fill="none" stroke="#ff692f" stroke-width="2"/>
+ <path d="M218 232v-39h39m446 0h39v39m0 111v39h-39m-446 0h-39v-39" fill="none" stroke="#ff702b" stroke-width="8"/>
+ <g stroke="#faf9f6" stroke-width="2" opacity=".62" fill="none"><path d="M49 83V48h35m792 0h35v35m0 374v35h-35m-792 0H49v-35M465 103h30m-15-15v30m-15 352h30m-15-15v30"/></g>
+</svg>

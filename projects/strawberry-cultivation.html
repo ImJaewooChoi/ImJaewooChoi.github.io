@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html id="top" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CES 2025 Strawberry Harvesting Robot, Jaewoo Choi</title>
+<meta name="description" content="The robot demonstrated transplanting, flower thinning and runner removal at CES 2025. Runner removal success rose from 65% to 78% after we added a depth map to the U-Net policy’s observation.">
+<meta name="author" content="Jaewoo Choi">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="CES 2025 Strawberry Harvesting Robot, Jaewoo Choi">
+<meta property="og:description" content="The robot demonstrated transplanting, flower thinning and runner removal at CES 2025. Runner removal success rose from 65% to 78% after we added a depth map to the U-Net policy’s observation.">
+<link rel="canonical" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="en" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="ko" href="https://imjaewoochoi.github.io/ko/projects/strawberry-cultivation.html">
+<link rel="alternate" hreflang="x-default" href="https://imjaewoochoi.github.io/projects/strawberry-cultivation.html">
+<link rel="icon" href="../favicon.svg?v=jw" type="image/svg+xml">
+
+<link rel="stylesheet" href="../assets/css/site.css?v=7">
+<script defer src="../assets/js/site.js?v=2"></script>
+<script async src="../assets/js/analytics.js"></script>
+</head>
+
+<body class="page">
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+<div class="wrap bar">
+<a class="brand" href="../index.html" aria-label="Jaewoo Choi — Home"><svg class="jw" width="72" height="32" viewBox="0 0 72 32" aria-hidden="true"><path fill="currentColor" d="M9 1H23V20C23 27 19 31 11 31C4 31 0 27 0 20V18H8V20C8 23 9 24 11.5 24S15 23 15 20V8H9Z M24 1H32L36 20L41 1H48L53 20L57 1H65L57 31H49L44.5 14L40 31H32Z"/><path fill="#ef501c" d="M64 24H71V31H64Z"/></svg></a>
+<nav id="menu" aria-label="Sections">
+<a href="../index.html#work">Projects</a>
+<a href="../index.html#experience">Experience</a>
+<a href="../index.html#record">Patent &amp; awards</a>
+<a href="../index.html#education">Education</a>
+</nav>
+<span class="lang" role="group" aria-label="Language"><a href="strawberry-cultivation.html" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a><span aria-hidden="true">/</span><a href="../ko/projects/strawberry-cultivation.html" hreflang="ko" lang="ko" data-lang="ko" title="한국어">KO</a></span>
+<a class="contact" href="../index.html#contact">Contact<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+<button class="toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
+</div></header>
+<main class="wrap" id="content">
+<div class="crumb"><a href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>All projects</a><span>04 / 08</span></div>
+<div class="overview vertical">
+<header class="page-header">
+<p class="meta quiet">Daedong AILab, Senior AI Researcher, May 2024–Present · Seoul, Korea</p>
+<h1>CES 2025 Strawberry <span class="title-tail">Harvesting Robot</span></h1>
+<div class="summary-block">
+<div class="kv-grid"><div class="kv-row"><span class="kv-k">Result</span><p class="kv-v">The robot demonstrated transplanting, flower thinning and runner removal at CES 2025. Runner removal success rose from <span class="keep">65% to 78%</span> after we added a depth map to the <span class="keep">U-Net</span> policy’s observation.</p></div><div class="kv-row"><span class="kv-k role-k">My contribution</span><p class="kv-v role-v">I built training episodes from handheld gripper recordings and helped train a diffusion policy for each task. Other team members handled postprocessing and robot control.</p></div></div>
+</div>
+</header>
+<figure class="film portrait"><video width="540" height="960" muted playsinline controls preload="metadata" poster="../assets/frames/strawberry-booth.jpg" aria-label="Transplanting, flower thinning and runner removal at the CES 2025 booth."><source src="../assets/video/strawberry-ces2025.mp4" type="video/mp4"></video></figure>
+</div>
+<div class="detail">
+<nav class="contents" aria-label="Contents"><b>In this project</b><a href="#sec-1"><span>01</span>When the gripper closed without a runner</a>
+<a href="#sec-2"><span>02</span>Setting up the tasks and collecting video</a>
+<a href="#sec-3"><span>03</span>Converting recordings into training episodes</a>
+<a href="#sec-4"><span>04</span>Adding a depth map to each observation</a>
+<a href="#sec-5"><span>05</span>Training three diffusion policies</a>
+</nav>
+<div class="article"><section id="sec-1">
+<h2>When the gripper closed without a runner</h2>
+<p>The gripper sometimes closed before reaching the runner. In the image, the stem appeared between the fingers even when it was still beyond their reach. We saw similar misses with seedlings and flowers.</p>
+</section>
+<section id="sec-2">
+<h2>Setting up the tasks and collecting video</h2>
+<p>I helped build the fixtures and designed the data collection scenarios. For transplanting, I matched the heights of the seedling and transplant trays to the exhibition setup. For flower thinning, I designed supports to keep the model flowers from drooping.</p>
+<p>I recorded each task while operating a handheld gripper.</p>
+</section>
+<section id="sec-3">
+<h2>Converting recordings into training episodes</h2>
+<p>I calibrated the camera and IMU and used ORB-SLAM3 to reconstruct the camera trajectory. For each frame, I applied the fixed camera-to-tool transform to compute the tool center point (TCP) pose. I interpolated the gripper width measured from the markers at the video frame timestamps.</p>
+<p>I discarded intervals where tracking failed and segments shorter than the minimum length. I made one episode from each remaining continuous segment, pairing the observation history with the subsequent actions in that episode.</p>
+</section>
+<section id="sec-4">
+<h2>Adding a depth map to each observation</h2>
+<p>I added a <span class="keep">Depth Pro</span> depth map to each policy’s observation alongside the RGB image and robot state. I precomputed depth maps for each training episode. At runtime, the system estimated depth for every incoming frame.</p>
+<figure class="arch"><a href="../assets/figures/strawberry-policy.svg"><img src="../assets/figures/strawberry-policy.svg" width="1200" height="580" alt="Precomputed and live depth estimates enter the same policy observation alongside RGB and robot state."></a><figcaption><a class="figure-view-link" href="../assets/figures/strawberry-policy.svg">View full diagram</a></figcaption></figure>
+</section>
+<section id="sec-5">
+<h2>Training three diffusion policies</h2>
+<p>I worked with the team to train separate policies for transplanting, flower thinning and runner removal. Each predicted an action sequence of TCP poses and gripper widths over several time steps. The team integrated inference on the robot, post-processed the predicted actions and handled control.</p>
+</section></div>
+</div>
+<nav class="pager" aria-label="Project navigation"><a class="prev" href="auto-labeling.html"><small>Previous</small>Video Auto-Labeling</a><a class="all" href="../index.html#work"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>Projects</a><a class="next" href="cad-free-assembly.html"><small>Next</small>CAD-Free Assembly</a></nav>
+</main>
+<footer><div class="wrap foot"><a class="foot-name" href="../index.html">Jaewoo Choi <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="totop" href="#top">Back to top <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m7 7-7-7-7 7"/></svg></a></div></footer>
+</body></html>
